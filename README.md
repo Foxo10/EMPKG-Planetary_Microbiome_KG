@@ -54,7 +54,7 @@ flowchart TD
 |---|---|
 | Python, biom-format, h5py, pandas | Exploración y tratamiento de datos |
 | Protégé y OWL | Diseño, formalización y razonamiento sobre la ontología |
-| RDF, Turtle y RDFLib | Representación y generación automatizada de datos RDF |
+| RDF, Turtle, N-Triples y RDFLib | Representación y generación automatizada de datos RDF |
 | SKOS | Clasificaciones EMPO y taxonomía de origen |
 | GraphDB | Almacenamiento y explotación del grafo |
 | SPARQL | Consultas y comprobación de requisitos |
@@ -62,7 +62,7 @@ flowchart TD
 
 Se reutilizan términos SKOS sin importar el vocabulario completo. Las correspondencias verificadas con ENVO y NCBITaxon, y la armonización LLM, se aplazan hasta disponer de un KG operativo.
 
-## Reproducir la exploración
+## Instalación y descarga de datos
 
 Desde la raíz del repositorio, con Conda instalado:
 
@@ -70,17 +70,65 @@ Desde la raíz del repositorio, con Conda instalado:
 conda env create -f environment.yml
 conda activate empkg
 python scripts/download_data.py
+```
+
+Si el entorno `empkg` ya existe, basta con activarlo. Para actualizarlo, se puede ejecutar `conda env update -f environment.yml --prune`.
+
+Los archivos originales se descargan en `data/raw/emp/release1/` desde [EMP Release 1](https://ftp.microbio.me/emp/release1/). Sus checksums están documentados en [data_mapping.md](docs/design/data_mapping.md). Los datos originales y los artefactos generados no se versionan en Git.
+
+## Exploración (opcional para generar el RDF)
+
+```bash
 python scripts/inspect_data.py
 jupyter lab
 ```
 
-Si el entorno `empkg` ya existe, basta con activarlo; para sincronizarlo con la definición del repositorio se puede ejecutar `conda env update -f environment.yml --prune`.
+Abrir `notebooks/00_explore_biom.ipynb` para reproducir los análisis. El script de inspección genera informes de diagnóstico en `data/inspection/`; no constituye una validación exhaustiva. El notebook no modifica los datos de origen.
 
-Abrir `notebooks/00_explore_biom.ipynb` y ejecutar sus celdas. El script de inspección genera informes de diagnóstico en `data/inspection/`; no constituye una validación exhaustiva. El notebook no modifica los datos de origen.
+## Generar la población RDF
 
-Los archivos originales se descargan en `data/raw/` desde [EMP Release 1](https://ftp.microbio.me/emp/release1/). Los datos de origen y los artefactos generados en `data/processed/` y `data/inspection/` no se versionan en Git.
+Con el entorno `empkg` activo y las fuentes descargadas, seleccionar `LEVEL` en `scripts/build_kg.py` y ejecutar desde la raíz:
 
-## Estructura de trabajo (diseño inicial)
+```bash
+conda activate empkg
+PYTHONPATH=src python scripts/build_kg.py
+```
+
+| Nivel | Selección | Tripletas esperadas |
+|---|---|---:|
+| 1 | Dos muestras y una ASV (fragmento P3) | 114 |
+| 2 | Dos muestras completas | 15.750 |
+| 3 | Una muestra completa por categoría EMPO terminal (17 muestras) | 81.699 |
+| 4 | Dataset completo (2.000 muestras) | 6.007.252 |
+
+El nivel 4 es el valor actual del script. La salida se escribe en `data/processed/empkg_level{LEVEL}.nt`, por bloques de ASVs (`BATCH_SIZE = 2000`), sin densificar la matriz. Los niveles reducidos conservan la identidad del dataset de origen y no son datasets nuevos. Se recomienda N-Triples para la población completa por su menor exigencia de memoria durante la generación.
+
+## Carga en GraphDB (evaluación pendiente)
+
+Para preparar la evaluación, crear un repositorio de pruebas en GraphDB e importar por separado los siguientes archivos mediante Workbench:
+
+1. `ontology/empkg.ttl` (TBox/RBox).
+2. `data/processed/empkg_level4.nt` (población RDF completa).
+
+Para probar un subconjunto, usar un repositorio distinto e importar la ontología junto al archivo del nivel elegido. No mezclar poblaciones de prueba con la completa. La configuración de inferencia, las comprobaciones SPARQL y la validación SHACL se documentarán tras su evaluación; no se consideran completadas por la generación del archivo RDF.
+
+## Resultados de la generación completa (2 de diciembre de 2026)
+
+| Métrica | Resultado |
+|---|---:|
+| Muestras / estudios | 2.000 / 95 |
+| ASVs / asignaciones taxonómicas | 155.002 / 155.002 |
+| Observaciones positivas | 858.173 |
+| Lecturas | 10.000.000 |
+| Conceptos taxonómicos | 2.898 |
+| ASVs sin clasificación / huecos registrados | 80 / 6 |
+| Tripletas explícitas de datos | 6.007.252 |
+| Tiempo de generación local | 163,09 s |
+| Tamaño N-Triples | 1.478,62 MiB |
+
+Resultados de la ejecución local comunicada por el autor, coincidentes con las previsiones de población. No incluyen la ontología ni inferencias; el tiempo es de generación del archivo, no de carga en GraphDB. Véase [mapeo de datos](docs/design/data_mapping.md) para criterios y limitaciones.
+
+## Estructura de trabajo
 
 ```text
 .
@@ -104,7 +152,10 @@ Los archivos originales se descargan en `data/raw/` desde [EMP Release 1](https:
 │   └── empkg.ttl                 # TBox / RBox
 ├── scripts/
 │   ├── download_data.py
-│   └── inspect_data.py
+│   ├── inspect_data.py
+│   ├── build_kg.py             # Pipeline principal (N-Triples)
+│   ├── build_kg_nt.py          # Versión previa experimental
+│   └── build_kg_ttl.py         # Versión previa experimental
 ├── src/empkg/
 │   ├── identifiers.py
 │   └── normalization.py
@@ -116,7 +167,7 @@ Los archivos originales se descargan en `data/raw/` desde [EMP Release 1](https:
 └── README.md
 ```
 
-La estructura incluye los archivos locales de trabajo y la ABox de referencia P3, aún pendientes de integración y revisión en Git. La población completa y sus artefactos generados no se versionarán. El fixture pequeño y reproducible sí se propone versionar como prueba.
+El punto de entrada recomendado es `scripts/build_kg.py`; las versiones previas no son necesarias para reproducir la población. El fixture pequeño está versionado como prueba. Los archivos generados, incluidos los N-Triples completos, se mantienen fuera del historial Git.
 
 ## Comprobar identidad y normalización
 
@@ -125,11 +176,11 @@ conda activate empkg
 PYTHONPATH=src python -m unittest discover -s tests -v
 ```
 
-Ejecutar también `notebooks/01_resource_identity.ipynb`. P1 y P2 se han ejecutado localmente sin errores.
+Ejecutar también `notebooks/01_resource_identity.ipynb`. P1 y P2 se han ejecutado localmente sin errores. Estas pruebas no sustituyen la evaluación del RDF completo.
 
 ## Estado y documentación
 
-La exploración y el diseño inicial (módulos A, B y C) están completados. La ontología candidata `0.1.0-draft` contiene 10 clases propias, 2 externas, 13 propiedades de objeto, 22 propiedades de datos y 18 restricciones OWL. Se han definido la identidad y el mapeo estructural (P1 y P2). La ABox pequeña de P3 es una referencia comprobada estructuralmente, pendiente de evaluación en Protégé y GraphDB. No existe todavía una ingesta completa verificada ni un KG operativo en GraphDB.
+La exploración y el diseño inicial (módulos A, B y C) están completados. La ontología candidata `0.1.0-draft` contiene 10 clases propias, 2 externas, 13 propiedades de objeto, 22 propiedades de datos y 18 restricciones OWL. Se han definido la identidad y el mapeo estructural (P1 y P2). La ABox de P3 y las pruebas de razonamiento P4 se han comprobado en Protégé según la ejecución del autor. P7 ha generado la población completa en N-Triples, con las estadísticas previstas. Quedan pendientes la comprobación de carga y consultas sobre el KG completo en GraphDB, la validación SHACL y la evaluación final (P8). El namespace público y el alcance de la armonización se acordarán con el tutor.
 
 - [Roadmap](docs/roadmap.md) y [decisiones](docs/decisions.md).
 - [Requisitos y preguntas de competencia](docs/design/requirements.md).
