@@ -1,6 +1,6 @@
 # EMPKG-lite — Especificación de transformación de datos (P2)
 
-**Estado:** propuesta operativa comprobada sobre las fuentes, pendiente de evaluación de la ABox y del pipeline RDF. **Fecha:** 2026-12-01.
+**Estado:** mapeo implementado y población completa generada (P7). Pendiente evaluación del RDF mediante consultas y SHACL. **Actualizado:** 2026-12-02.
 
 ## 1. Contrato y alcance
 
@@ -92,7 +92,7 @@ Todos los valores no ausentes de estos campos son decimales finitos. No eliminar
 
 Usar funciones de P1 (`asv_iri`, `observation_iri`, `dataset_iri`, `assignment_iri`, `taxon_iri`, `reference_iri`). Una observación por celda positiva; `parse_read_count` valida entero antes de convertir. No incluir cero explícito en esta clase; una celda almacenada no positiva es inesperada en esta fuente. Literal RDFLib explícito `Literal(count, datatype=XSD.positiveInteger)`. No generar otro recuento desde las métricas TSV. En Dataset usar rdfs:label con nombre del archivo; detalles de procesamiento y checksums en documentación/manifiesto, sin inventar propiedades OWL.
 
-Taxonomía: validar siete posiciones y prefijos k__, p__, c__, o__, f__, g__, s__; `Unclassified` sin prefijo es marcador válido. Guardar JSON de los valores decodificados sin alterar, incluso los ausentes. Conservar prefijo continuo hasta primer rango desconocido. Si hay etiquetas posteriores, registrar incidencia con ASV, rango y valor; no corregirlas ni generar taxones para ellas. Los conceptos son locales a la referencia y al camino. Un individuo de asignación por ASV, incluso sin clasificación. No identificar organismos o NCBITaxon con estas etiquetas. No afirmar que truncar es una ley biológica.
+Taxonomía: aceptar hasta siete cadenas devueltas por biom-format y restaurar las posiciones vacías terminales hasta siete (en este BIOM no hay cadenas vacías intermedias); validar posiciones y prefijos k__, p__, c__, o__, f__, g__, s__; `Unclassified` sin prefijo es marcador válido. Guardar JSON de las siete posiciones originales reconstruidas, incluidos los prefijos vacíos y cadenas vacías. La reconstrucción debe reevaluarse si cambia la fuente. Conservar prefijo continuo hasta primer rango desconocido. Si hay etiquetas posteriores, registrar incidencia con ASV, rango y valor; no corregirlas ni generar taxones para ellas. Los conceptos son locales a la referencia y al camino. Un individuo de asignación por ASV, incluso sin clasificación. No identificar organismos o NCBITaxon con estas etiquetas. No afirmar que truncar es una ley biológica.
 
 Resultados de auditoría con el parser P2: 80 sin clasificación; 18.159 hasta reino; 16.529 hasta filo; 26.889 hasta clase; 37.268 hasta orden; 34.069 hasta familia; 19.278 hasta género; 2.730 hasta especie. Seis huecos internos (g__unclassified seguido de s__Pseudomonadales). 2.898 conceptos locales y 586.079 enlaces asignación-taxón. No son taxones biológicos verificados.
 
@@ -105,4 +105,4 @@ Resultados de auditoría con el parser P2: 80 sin clasificación; 18.159 hasta r
 
 ## 6. Estado de comprobaciones
 
-Seis pruebas unitarias del módulo de normalización ejecutadas correctamente. Auditoría local de los nueve campos numéricos, 155.002 taxonomías y 858.173 recuentos; comprobadas las 2.898 IRIs de taxones con las funciones P1. No se ha generado RDF completo, ni ejecutado HermiT/GraphDB/SHACL en esta fase. Pendiente consolidar README, decisions y roadmap y comprobar la ABox. No se han editado archivos originales.
+P1/P2 y P3/P4 comprobados por el autor. El pipeline `scripts/build_kg.py` reproduce el fragmento inicial y genera la población completa por bloques en N-Triples. La ejecución local del nivel 4 del 2 de diciembre coincide con todos los totales previstos: 30.800 tripletas ambientales, 4.600.871 microbiológicas y 1.375.581 taxonómicas (6.007.252 en total), 80 ASVs sin clasificación y seis huecos registrados. No se han editado los archivos originales. Queda pendiente contrastar el RDF completo con las fuentes mediante consultas en GraphDB y SHACL; los contadores de generación no sustituyen esa evaluación.

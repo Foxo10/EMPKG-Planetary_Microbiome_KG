@@ -68,8 +68,10 @@ def parse_taxonomy(values: Sequence[str]) -> ParsedTaxonomy:
     Labels are source concepts, not verified biological identifications.
     """
     raw = tuple(values)
-    if len(raw) != len(PREFIXES) or any(not isinstance(v, str) for v in raw):
-        raise ValueError("Expected seven decoded taxonomy strings")
+    if len(raw) > len(PREFIXES) or any(not isinstance(v, str) for v in raw):
+        raise ValueError("Expected up to seven decoded taxonomy strings")
+    # Restore trailing empty ranks removed by biom-format.
+    raw += ("",) * (len(PREFIXES) - len(raw))
     names = []
     for value, prefix in zip(raw, PREFIXES):
         if value.strip().casefold() in TAXON_MISSING_MARKERS:

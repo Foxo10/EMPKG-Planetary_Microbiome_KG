@@ -24,6 +24,31 @@ Este documento recoge las decisiones técnicas vigentes y las que deben revisars
 | D16 | Tratar recuentos y métricas con su contexto | El recuento corresponde a un par ASV-muestra en un conjunto procesado; riqueza, prevalencia y abundancia relativa tienen denominadores y significado específicos. |
 | D17 | LLM tras establecer un modelo y KG básicos | Evitar que propuestas de mapeo no verificadas determinen el esquema o introduzcan afirmaciones sin respaldo. Acordar con el tutor la contribución final. |
 
+## Consolidación del diseño inicial — 2026-12-02
+
+D18–D26 registran elecciones de trabajo aplicadas a la ontología y a P1/P2. No constituyen una aprobación formal del tutor ni impiden revisarlas tras P3–P8. Véanse los documentos de `design/`.
+
+| ID | Decisión | Justificación / consecuencias |
+|---|---|---|
+| D18 | Dos relaciones n-arias: ReadCountObservation y TaxonomicAssignment | Conservar el contexto del recuento y la procedencia de la anotación; separar ASV, registro, dataset y referencia. Desarrolla D15–D16. |
+| D19 | Clasificaciones locales mediante SKOS | EMPO y Taxon como individuos de conceptos; TaxonomicReference especializa ConceptScheme. Reutilización de IRIs sin imports completos; ninguna equivalencia externa no verificada. |
+| D20 | Etiquetas y medidas como literales; registro geográfico por fuente y muestra | Conservar originales y unidades reportadas; coordenadas iguales no identifican un lugar físico. Country conserva regiones y océanos. |
+| D21 | Cardinalidades OWL locales y disjunciones justificadas | 18 restricciones en la ontología candidata; validar requisitos explícitos mediante SHACL, no mediante OWA. |
+| D22 | IRIs deterministas de alcance explícito | IDs naturales, secuencia completa con contexto y SHA-256 de claves JSON. Política experimental en `design/iri_policy.md`. No usar sameAs para suplir errores de identidad. |
+| D23 | Normalización estricta y trazable | Marcadores de ausencia explícitos, Decimal finito y recuentos positivos enteros sin redondeo. Conservar ceros y originales; registrar errores. |
+| D24 | Truncar linaje al primer rango desconocido | Preservar JSON original completo y registrar etiquetas posteriores; seis casos afectados. No es una regla biológica universal. |
+| D25 | Greengenes 13.8 como referencia de trabajo | Respaldo documental de EMP/QIIME; configuración histórica exacta no confirmada. No asumir correspondencias con NCBITaxon. |
+| D26 | Modularización incremental y pruebas pequeñas versionadas | P1 identifiers.py, P2 normalization.py y unittest; P3 fixture independiente con imports local. Desarrolla D10, D12 y D05 sin versionar la población masiva. |
+
+## Cierre de la primera población — 2026-12-02
+
+| ID | Decisión | Justificación / consecuencias |
+|---|---|---|
+| D27 | Adelantar P7 tras P4 y mantener un script principal sencillo | Reutilizar P1/P2 y probar por niveles antes de refactorizar; SHACL y SPARQL evaluarán el RDF generado. |
+| D28 | Serializar datos en N-Triples por bloques de ASVs | Evitar retener millones de tripletas en memoria; reutilizar taxones entre bloques y escribir metadatos una vez. Turtle para ontología y fixture. No versionar las salidas (D11). |
+
+La corrección del parser taxonómico reconstruye posiciones vacías terminales eliminadas por biom-format, conforme a D23–D24; no altera la identidad de los taxones. Su validez se ha comprobado para esta fuente, no para BIOM arbitrarios.
+
 ## Antecedente: RDF v0 (retirado)
 
 El prototipo inicial se construyó a partir de `sample_table.csv`, generado desde el BIOM y el mapping file. Se seleccionaron 17 muestras, una por categoría `empo_3`, favoreciendo la completitud de metadatos. El modelo RDFS representaba `Sample`, `Study`, `Location`, `EMPOCategory` y `EnvironmentDescription`.
@@ -47,23 +72,13 @@ Ejemplo de recuperación sin alterar el repositorio:
 git show aa5ad78:scripts/csv_to_rdf.py
 ```
 
-## Decisiones pendientes de ingeniería ontológica
+## Decisiones y comprobaciones pendientes
 
-| Tema | Pregunta abierta |
-|---|---|
-| Requisitos | ¿Qué preguntas de competencia definen el núcleo del TFG? |
-| Reutilización | ¿Qué versiones y conceptos de EMPO, ENVO, NCBITaxon, MIxS y otros recursos necesitamos? |
-| Identidad | ¿Cómo identificar muestras, observaciones de secuencia, lugares y eventos sin fusionar entidades indebidamente? |
-| Recuentos | ¿Qué patrón representa cada combinación muestra–ASV y su contexto de procesamiento? |
-| Taxonomía | ¿Cómo representar linajes parciales, referencias/versiones y asignaciones alternativas? |
-| Ambiente | ¿Cómo diferenciar clasificación, contexto, material, lugar y mediciones con unidades? |
-| Procedencia | ¿Qué nivel de detalle sobre estudios, dataset y procesamiento exige el modelo? |
-| Métricas | ¿Cuáles se almacenan justificadamente y cuáles se calculan mediante consultas? |
-| Validación | ¿Qué requisitos son axiomas OWL y cuáles son constraints SHACL? |
-| Escalabilidad | ¿Qué volumen y estrategias de carga resultan adecuados tras medir el grafo? |
-| Armonización | ¿Qué papel tendrá el LLM en el alcance final y cómo se evaluará? |
-
-No se fijan todavía nombres de clases, IRIs definitivas, cardinalidades, filtros de ASVs ni un esquema de tablas intermedias. Tampoco se da por supuesto que las etiquetas actuales de EMPO/ENVO sean identificadores ontológicos verificados.
+- P3/P4 completados en Protégé por el autor; evaluar requisitos SHACL y preguntas de competencia en P5/P6 y adaptar el diseño si aparecen fallos.
+- Decidir namespace público persistente antes de publicar; `example.org` sigue siendo experimental.
+- Documentar el régimen de inferencia GraphDB, rendimiento y estrategia de carga; validar el dataset completo.
+- Ratificar alcance final de LLM y evaluar versiones y correspondencias EMPO/ENVO/NCBITaxon/MIxS según necesidades. No confundir las etiquetas locales con identificadores oficiales.
+- Revisar la procedencia taxonómica exacta y los metadatos de procesamiento que se quieran incorporar en futuras versiones.
 
 ## Hitos históricos
 
@@ -74,6 +89,7 @@ No se fijan todavía nombres de clases, IRIs definitivas, cardinalidades, filtro
 | 2026-07-19 | Script `csv_to_rdf.py` completado y probado sobre ambos conjuntos (según el diario anterior). |
 | Noviembre de 2026 | Revisión de la exploración, apuntes bioinformáticos, limpieza de artefactos y retirada del código RDF v0. |
 | Noviembre de 2026 | Reorientación acordada hacia ingeniería ontológica y preparación del nuevo roadmap. |
+| 2026-12-02 | Ontología candidata, P1/P2, ABox y razonamiento P3/P4; primera población completa P7 (6.007.252 tripletas). Pendientes SHACL, consultas y evaluación. |
 
 ## Cómo mantener este registro
 

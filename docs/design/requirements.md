@@ -33,4 +33,4 @@ Reprocesamiento FASTQ, inferencias ecológicas no sustentadas, todas las columna
 
 ## Estado del hito
 
-Diseño candidato y P1/P2 completados; primera ABox pequeña preparada. Pendientes HermiT con individuos, SHACL, consultas verificadas y carga completa. La revisión de la documentación y la reunión del 2 de diciembre no equivalen a aceptar automáticamente todos los axiomas ni a declarar un KG operativo.
+Diseño candidato, P1/P2, ABox P3 y pruebas OWL P4 completados según las ejecuciones del autor. P7 ha generado el conjunto completo con los totales previstos. Pendientes validación SHACL, consultas sobre el KG completo y comprobación de carga en GraphDB. La revisión de la documentación y la reunión del 2 de diciembre no equivalen a aceptar automáticamente todos los axiomas ni a declarar un KG operativo.

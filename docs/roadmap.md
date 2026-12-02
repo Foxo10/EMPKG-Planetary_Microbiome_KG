@@ -14,8 +14,8 @@ No se pretende representar cada columna del mapping file automáticamente, reali
 | ---- | ------------------------------------------------------------ | --------------------------------- |
 | 0    | Exploración del dominio y de los datos                       | Completada                        |
 | 1    | Ingeniería ontológica                                        | Diseño inicial completado (revisable)                          |
-| 2    | Población experimental y validación del modelo               | En curso (P3)                         |
-| 3    | Pipeline reproducible y población del conjunto completo      | Pendiente                         |
+| 2    | Población experimental y validación del modelo               | P3/P4 completados; P5/P6 pendientes                         |
+| 3    | Pipeline reproducible y población del conjunto completo      | Generación RDF completada; evaluación pendiente                         |
 | 4    | Explotación del KG y evaluación                              | Pendiente                         |
 | 5    | Armonización semántica asistida y evaluación de ampliaciones | Pendiente, según alcance acordado |
 
@@ -57,9 +57,9 @@ flowchart LR
 - [x] Adoptar reutilización ligera de SKOS; aplazar mapeos externos hasta fase 5.
 - [x] P1: definir IRIs y comprobar identificadores deterministas.
 - [x] P2: especificar mapeo y normalización; pruebas superadas por el usuario.
-- [ ] Revisar e integrar la consolidación documental y los archivos locales en Git.
+- [x] Revisar e integrar la consolidación documental del diseño y los archivos P1/P2 en Git.
 
-**Avance (2 de diciembre de 2026):** diseño candidato, política de IRIs y mapeo documentados en [design/ontology_design.md](design/ontology_design.md), [design/iri_policy.md](design/iri_policy.md) y [design/data_mapping.md](design/data_mapping.md). P3 inicia la evaluación con individuos; no se ha verificado aún un KG en GraphDB. El diseño no queda congelado ante fallos de evaluación.
+**Avance (2 de diciembre de 2026):** diseño candidato, política de IRIs y mapeo documentados en [design/ontology_design.md](design/ontology_design.md), [design/iri_policy.md](design/iri_policy.md) y [design/data_mapping.md](design/data_mapping.md). P3 y P4 completados por el autor; no se ha verificado aún la evaluación del KG completo en GraphDB. El diseño no queda congelado ante fallos de evaluación.
 
 **Entregables previstos:** ontología inicial (por ejemplo, `ontology/empkg.ttl`), preguntas de competencia, documentación del modelo y decisiones justificadas. Los nombres de clases y propiedades se definirán aquí, no se heredan automáticamente del RDF v0.
 
@@ -70,13 +70,13 @@ flowchart LR
 **Objetivo:** comprobar que la ontología puede representar correctamente los datos y responder a los requisitos.
 
 - [ ] Seleccionar un pequeño conjunto de casos de prueba, con metadatos completos e incompletos, coordenadas compartidas, múltiples ASVs por muestra, ASVs compartidas por muestras y anotaciones parciales.
-- [ ] Crear individuos de prueba manualmente en Protégé o Turtle y revisar inferencias.
+- [x] Crear la ABox inicial de P3 y comprobarla en Protégé; realizar las tres pruebas negativas de P4 (disjunción, segundo recuento diferente y ausencia de hasSample).
 - [ ] Configurar un repositorio de pruebas en GraphDB; seleccionar y documentar el régimen de inferencia compatible con el modelo.
 - [ ] Escribir consultas SPARQL correspondientes a las preguntas de competencia y contrastar resultados esperados.
 - [ ] Definir shapes SHACL para requisitos de calidad justificados, distinguiéndolos de axiomas OWL.
 - [ ] Ajustar el modelo y registrar los resultados, incluidos casos negativos.
 
-**Orden de trabajo:** P3 ABox; P4 HermiT y pruebas negativas; P5 SHACL; P6 GraphDB y SPARQL. Fixture inicial `tests/fixtures/empkg_test.ttl` preparado, pendiente de validación por el usuario.
+**Orden de trabajo:** P3 y P4 completados; se adelantó P7 antes de P5/P6 para disponer de datos generados automáticamente. SHACL y las consultas de competencia quedan como propuestas para comentar con el tutor y comprobar después sobre el KG.
 
 **Entregables:** datos de prueba, consultas, shapes y resultados de validación. No se reutiliza automáticamente el antiguo conjunto de 17 muestras.
 
@@ -87,14 +87,17 @@ flowchart LR
 **Objetivo:** automatizar la creación del KG con las fuentes completas del alcance inicial.
 
 - [x] Definir una especificación de mapeo entre BIOM/TSV y el vocabulario OWL (P2).
-- [ ] Leer las fuentes preservando identificadores y valores originales. Normalizar ausencias y tipos con reglas documentadas.
+- [x] Leer las fuentes preservando identificadores y valores originales. Normalizar ausencias y tipos con reglas documentadas.
 - [x] Implementar y probar funciones de IRIs estables (P1); verificar la población completa después.
-- [ ] Procesar la matriz dispersa eficientemente, preservando recuentos positivos y procedencia del procesamiento; evitar densificar la matriz completa.
-- [ ] Representar anotaciones taxonómicas, metadatos y mediciones según el modelo aprobado. No confundir valores ausentes con ceros ni inferir taxones no sustentados.
-- [ ] Desarrollar scripts Python/RDFLib y modularizar cuando exista lógica estable y reutilizable. Incorporar pruebas automatizadas.
-- [ ] Ejecutar primero sobre casos de prueba y después sobre las 2.000 muestras, sin filtros de ASVs arbitrarios. Cargar en GraphDB y verificar cobertura, integridad y correspondencia con las fuentes.
+- [x] Procesar la matriz dispersa eficientemente, preservando recuentos positivos y procedencia del procesamiento; evitar densificar la matriz completa.
+- [x] Representar anotaciones taxonómicas, metadatos y mediciones según el modelo candidato. No confundir valores ausentes con ceros ni inferir taxones no sustentados.
+- [x] Desarrollar `scripts/build_kg.py`, reutilizando identidad y normalización. Escribir RDF por bloques en N-Triples; aplazar refactorización amplia.
+- [x] Ejecutar sobre casos de prueba y generar RDF para las 2.000 muestras, sin filtros de ASVs arbitrarios. Los totales de la ejecución completa coinciden con los previstos.
+- [ ] Verificar el RDF completo mediante carga en GraphDB, consultas y validación; registrar configuración y resultados (P5/P6/P8).
 
-**Entregables:** pipeline reproducible, mapeo documentado, tests, datos RDF generados y registro de carga. Se podrá usar un archivo intermedio si resulta necesario, pero el antiguo `sample_table.csv` no es un requisito arquitectónico.
+**Resultado de P7:** 6.007.252 tripletas de datos, 10.000.000 lecturas, 163,09 s y 1.478,62 MiB en la ejecución local del 2 de diciembre. Véase el README.
+
+**Entregables:** pipeline reproducible, mapeo documentado, tests, datos RDF generados y futuro registro de carga. Se podrá usar un archivo intermedio si resulta necesario, pero el antiguo `sample_table.csv` no es un requisito arquitectónico.
 
 **Criterio de cierre:** población del conjunto completo dentro del alcance definido, con errores y exclusiones (si las hay) explícitos, trazables y justificados.
 

@@ -1,6 +1,6 @@
 # EMPKG-lite — Diseño ontológico inicial
 
-**Fecha:** 2026-12-02. **Estado:** candidato `0.1.0-draft`, pendiente de evaluación ABox, SHACL y GraphDB. Fuente de este inventario: `empkg(7).ttl` (copia adjunta; guardar localmente como `ontology/empkg.ttl`). 315 tripletas, 12 clases (10 locales y 2 externas), 13 Object Properties (10 locales y 3 externas), 22 Data Properties, 18 restricciones. No hay individuos nombrados en la ontología principal.
+**Fecha:** 2026-12-02. **Estado:** candidato `0.1.0-draft`, ABox y pruebas iniciales OWL realizadas; pendiente evaluación SHACL y GraphDB. Fuente de este inventario: `empkg(7).ttl` (copia adjunta; guardar localmente como `ontology/empkg.ttl`). 315 tripletas, 12 clases (10 locales y 2 externas), 13 Object Properties (10 locales y 3 externas), 22 Data Properties, 18 restricciones. No hay individuos nombrados en la ontología principal.
 
 ## Diseño por módulos
 
@@ -107,4 +107,4 @@ No se amplía la disjunción a todas las superclases externas de SKOS. Domain/Ra
 
 ## Documentación y evaluación
 
-[Diagramas explicados](diagrams/diagramas_empkg.md), [requisitos](requirements.md), [identidad](iri_policy.md), [mapeo](data_mapping.md). La evaluación del esquema con HermiT comunicada por el usuario no sustituye pruebas con datos. P3 utiliza un fixture independiente; P4 comprobará coherencia y contradicciones; P5/P6 comprobarán calidad y consultas. P7/P8 verificarán el dataset completo. Las correspondencias ENVO y NCBITaxon y la armonización LLM quedan para una fase posterior.
+[Diagramas explicados](diagrams/diagramas_empkg.md), [requisitos](requirements.md), [identidad](iri_policy.md), [mapeo](data_mapping.md). El autor ha comprobado la ABox P3 y las pruebas negativas P4 en Protégé. P7 ha generado la población completa sin modificar esta ontología. P5/P6/P8 comprobarán calidad, consultas e integridad sobre los datos RDF. Las correspondencias ENVO y NCBITaxon y la armonización LLM quedan para una fase posterior.
