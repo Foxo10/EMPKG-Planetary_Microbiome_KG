@@ -1,0 +1,496 @@
+@prefix : <https://example.org/empkg/ontology#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xml: <http://www.w3.org/XML/1998/namespace> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix empkg: <https://example.org/empkg/ontology#> .
+@base <https://example.org/empkg/ontology#> .
+
+<https://example.org/empkg/ontology> rdf:type owl:Ontology ;
+                                      rdfs:comment "Ontology for integrating Earth Microbiome Project samples, amplicon sequence variants, read counts, environmental context and taxonomic annotations."@en ;
+                                      rdfs:label "EMPKG-lite Ontology"@en ;
+                                      owl:versionInfo "0.1.0-draft" .
+
+#################################################################
+#    Annotation properties
+#################################################################
+
+###  http://www.w3.org/2004/02/skos/core#prefLabel
+skos:prefLabel rdf:type owl:AnnotationProperty .
+
+
+#################################################################
+#    Object Properties
+#################################################################
+
+###  http://www.w3.org/2004/02/skos/core#broader
+skos:broader rdf:type owl:ObjectProperty .
+
+
+###  http://www.w3.org/2004/02/skos/core#hasTopConcept
+skos:hasTopConcept rdf:type owl:ObjectProperty .
+
+
+###  http://www.w3.org/2004/02/skos/core#inScheme
+skos:inScheme rdf:type owl:ObjectProperty .
+
+
+###  https://example.org/empkg/ontology#assignmentForASV
+empkg:assignmentForASV rdf:type owl:ObjectProperty ;
+                       rdfs:domain empkg:TaxonomicAssignment ;
+                       rdfs:range empkg:ASV ;
+                       rdfs:comment "Relates a taxonomic assignment to the ASV being classified."@en ;
+                       rdfs:label "assignment for ASV"@en .
+
+
+###  https://example.org/empkg/ontology#assignmentSourceDataset
+empkg:assignmentSourceDataset rdf:type owl:ObjectProperty ;
+                              rdfs:domain empkg:TaxonomicAssignment ;
+                              rdfs:range empkg:Dataset ;
+                              rdfs:comment "Relates a taxonomic assignment to the dataset from which it was obtained."@en ;
+                              rdfs:label "assignment source dataset"@en .
+
+
+###  https://example.org/empkg/ontology#belongsToStudy
+empkg:belongsToStudy rdf:type owl:ObjectProperty ;
+                     rdfs:domain empkg:Sample ;
+                     rdfs:range empkg:Study ;
+                     rdfs:comment """Relates a sample to its original study as recorded
+in the Earth Microbiome Project metadata."""@en ;
+                     rdfs:label "belongs to study"@en .
+
+
+###  https://example.org/empkg/ontology#hasASV
+empkg:hasASV rdf:type owl:ObjectProperty ;
+             rdfs:domain empkg:ReadCountObservation ;
+             rdfs:range empkg:ASV ;
+             rdfs:label "has ASV"@en .
+
+
+###  https://example.org/empkg/ontology#hasAssignedTaxon
+empkg:hasAssignedTaxon rdf:type owl:ObjectProperty ;
+                       rdfs:domain empkg:TaxonomicAssignment ;
+                       rdfs:range empkg:Taxon ;
+                       rdfs:comment "Relates an assignment to a taxonomic concept recorded in its lineage."@en ;
+                       rdfs:label "has assigned taxon"@en .
+
+
+###  https://example.org/empkg/ontology#hasEMPOCategory
+empkg:hasEMPOCategory rdf:type owl:ObjectProperty ;
+                      rdfs:domain empkg:Sample ;
+                      rdfs:range empkg:EMPOCategory ;
+                      rdfs:comment """Relates a sample to its most specific recorded
+EMPO classification category."""@en ;
+                      rdfs:label "has EMPO category"@en .
+
+
+###  https://example.org/empkg/ontology#hasSample
+empkg:hasSample rdf:type owl:ObjectProperty ;
+                rdfs:domain empkg:ReadCountObservation ;
+                rdfs:range empkg:Sample ;
+                rdfs:label "has sample"@en .
+
+
+###  https://example.org/empkg/ontology#hasSamplingLocation
+empkg:hasSamplingLocation rdf:type owl:ObjectProperty ;
+                          rdfs:domain empkg:Sample ;
+                          rdfs:range empkg:SamplingLocationRecord ;
+                          rdfs:label "has sampling location"@en .
+
+
+###  https://example.org/empkg/ontology#sourceDataset
+empkg:sourceDataset rdf:type owl:ObjectProperty ;
+                    rdfs:domain empkg:ReadCountObservation ;
+                    rdfs:range empkg:Dataset ;
+                    rdfs:label "source dataset"@en .
+
+
+###  https://example.org/empkg/ontology#usesTaxonomicReference
+empkg:usesTaxonomicReference rdf:type owl:ObjectProperty ;
+                             rdfs:domain empkg:TaxonomicAssignment ;
+                             rdfs:range empkg:TaxonomicReference ;
+                             rdfs:comment "Identifies the taxonomic reference used for the classification."@en ;
+                             rdfs:label "uses taxonomic reference"@en .
+
+
+#################################################################
+#    Data properties
+#################################################################
+
+###  https://example.org/empkg/ontology#altitudeMeters
+empkg:altitudeMeters rdf:type owl:DatatypeProperty ;
+                     rdfs:domain empkg:Sample ;
+                     rdfs:range xsd:decimal ;
+                     rdfs:comment "The reported altitude associated with the sample, in metres."@en ;
+                     rdfs:label "altitude in meters"@en .
+
+
+###  https://example.org/empkg/ontology#country
+empkg:country rdf:type owl:DatatypeProperty ;
+              rdfs:domain empkg:SamplingLocationRecord ;
+              rdfs:range xsd:string ;
+              rdfs:comment """The original geographical designation reported
+in the source country field."""@en ;
+              rdfs:label "country"@en .
+
+
+###  https://example.org/empkg/ontology#depthMeters
+empkg:depthMeters rdf:type owl:DatatypeProperty ;
+                  rdfs:domain empkg:Sample ;
+                  rdfs:range xsd:decimal ;
+                  rdfs:comment "The reported depth associated with the sample, in metres."@en ;
+                  rdfs:label "depth in meters"@en .
+
+
+###  https://example.org/empkg/ontology#elevationMeters
+empkg:elevationMeters rdf:type owl:DatatypeProperty ;
+                      rdfs:domain empkg:Sample ;
+                      rdfs:range xsd:decimal ;
+                      rdfs:comment "The reported elevation associated with the sample, in metres."@en ;
+                      rdfs:label "elevation in meters"@en .
+
+
+###  https://example.org/empkg/ontology#empoLevel
+empkg:empoLevel rdf:type owl:DatatypeProperty ;
+                rdfs:domain empkg:EMPOCategory ;
+                rdfs:range xsd:nonNegativeInteger ;
+                rdfs:comment "Hierarchical level of a category in the EMP environmental classification system."@en ;
+                rdfs:label "EMPO level"@en .
+
+
+###  https://example.org/empkg/ontology#envBiomeLabel
+empkg:envBiomeLabel rdf:type owl:DatatypeProperty ;
+                    rdfs:domain empkg:Sample ;
+                    rdfs:range xsd:string ;
+                    rdfs:comment "The original biome label recorded in the source metadata."@en ;
+                    rdfs:label "environmental biome label"@en .
+
+
+###  https://example.org/empkg/ontology#envFeatureLabel
+empkg:envFeatureLabel rdf:type owl:DatatypeProperty ;
+                      rdfs:domain empkg:Sample ;
+                      rdfs:range xsd:string ;
+                      rdfs:comment "The original environmental feature label recorded in the source metadata."@en ;
+                      rdfs:label "environmental feature label"@en .
+
+
+###  https://example.org/empkg/ontology#envMaterialLabel
+empkg:envMaterialLabel rdf:type owl:DatatypeProperty ;
+                       rdfs:domain empkg:Sample ;
+                       rdfs:range xsd:string ;
+                       rdfs:comment "The original environmental material label recorded in the source metadata."@en ;
+                       rdfs:label "environmental material label"@en .
+
+
+###  https://example.org/empkg/ontology#hasPH
+empkg:hasPH rdf:type owl:DatatypeProperty ;
+            rdfs:domain empkg:Sample ;
+            rdfs:range xsd:decimal ;
+            rdfs:comment "The reported pH value associated with the sample."@en ;
+            rdfs:label "pH"@en .
+
+
+###  https://example.org/empkg/ontology#hasSampleID
+empkg:hasSampleID rdf:type owl:DatatypeProperty ;
+                  rdfs:domain empkg:Sample ;
+                  rdfs:range xsd:string ;
+                  rdfs:label "has sample identifier"@en .
+
+
+###  https://example.org/empkg/ontology#hasSequence
+empkg:hasSequence rdf:type owl:DatatypeProperty ;
+                  rdfs:domain empkg:ASV ;
+                  rdfs:range xsd:string ;
+                  rdfs:label "has nucleotide sequence"@en .
+
+
+###  https://example.org/empkg/ontology#hasStudyID
+empkg:hasStudyID rdf:type owl:DatatypeProperty ;
+                 rdfs:domain empkg:Study ;
+                 rdfs:range xsd:string ;
+                 rdfs:label "has study identifier"@en .
+
+
+###  https://example.org/empkg/ontology#latitude
+empkg:latitude rdf:type owl:DatatypeProperty ;
+               rdfs:domain empkg:SamplingLocationRecord ;
+               rdfs:range xsd:decimal ;
+               rdfs:comment "Reported latitude in decimal degrees."@en ;
+               rdfs:label "latitude"@en .
+
+
+###  https://example.org/empkg/ontology#longitude
+empkg:longitude rdf:type owl:DatatypeProperty ;
+                rdfs:domain empkg:SamplingLocationRecord ;
+                rdfs:range xsd:decimal ;
+                rdfs:comment "Reported longitude in decimal degrees."@en ;
+                rdfs:label "longitude"@en .
+
+
+###  https://example.org/empkg/ontology#oxygenMgPerL
+empkg:oxygenMgPerL rdf:type owl:DatatypeProperty ;
+                   rdfs:domain empkg:Sample ;
+                   rdfs:range xsd:decimal ;
+                   rdfs:comment "The reported oxygen concentration in milligrams per litre."@en ;
+                   rdfs:label "oxygen concentration"@en .
+
+
+###  https://example.org/empkg/ontology#rawTaxonomicLineage
+empkg:rawTaxonomicLineage rdf:type owl:DatatypeProperty ;
+                          rdfs:domain empkg:TaxonomicAssignment ;
+                          rdfs:range xsd:string ;
+                          rdfs:comment "The original taxonomic annotation preserved as a serialized list of rank values."@en ;
+                          rdfs:label "raw taxonomic lineage"@en .
+
+
+###  https://example.org/empkg/ontology#readCount
+empkg:readCount rdf:type owl:DatatypeProperty ;
+                rdfs:domain empkg:ReadCountObservation ;
+                rdfs:range xsd:positiveInteger ;
+                rdfs:label "read count"@en .
+
+
+###  https://example.org/empkg/ontology#referenceName
+empkg:referenceName rdf:type owl:DatatypeProperty ;
+                    rdfs:domain empkg:TaxonomicReference ;
+                    rdfs:range xsd:string ;
+                    rdfs:comment "The name of the taxonomic reference classification."@en ;
+                    rdfs:label "reference name"@en .
+
+
+###  https://example.org/empkg/ontology#referenceVersion
+empkg:referenceVersion rdf:type owl:DatatypeProperty ;
+                       rdfs:domain empkg:TaxonomicReference ;
+                       rdfs:range xsd:string ;
+                       rdfs:comment "The version identifier of the taxonomic reference classification."@en ;
+                       rdfs:label "reference version"@en .
+
+
+###  https://example.org/empkg/ontology#salinityPSU
+empkg:salinityPSU rdf:type owl:DatatypeProperty ;
+                  rdfs:domain empkg:Sample ;
+                  rdfs:range xsd:decimal ;
+                  rdfs:comment "The reported salinity in practical salinity units."@en ;
+                  rdfs:label "salinity in PSU"@en .
+
+
+###  https://example.org/empkg/ontology#taxonRank
+empkg:taxonRank rdf:type owl:DatatypeProperty ;
+                rdfs:domain empkg:Taxon ;
+                rdfs:range xsd:string ;
+                rdfs:comment "The taxonomic rank recorded in the source classification."@en ;
+                rdfs:label "taxonomic rank"@en .
+
+
+###  https://example.org/empkg/ontology#temperatureCelsius
+empkg:temperatureCelsius rdf:type owl:DatatypeProperty ;
+                         rdfs:domain empkg:Sample ;
+                         rdfs:range xsd:decimal ;
+                         rdfs:comment "The reported temperature in degrees Celsius."@en ;
+                         rdfs:label "temperature in Celsius"@en .
+
+
+#################################################################
+#    Classes
+#################################################################
+
+###  http://www.w3.org/2004/02/skos/core#Concept
+skos:Concept rdf:type owl:Class .
+
+
+###  http://www.w3.org/2004/02/skos/core#ConceptScheme
+skos:ConceptScheme rdf:type owl:Class .
+
+
+###  https://example.org/empkg/ontology#ASV
+empkg:ASV rdf:type owl:Class ;
+          rdfs:subClassOf [ rdf:type owl:Restriction ;
+                            owl:onProperty empkg:hasSequence ;
+                            owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+                            owl:onDataRange xsd:string
+                          ] ;
+          rdfs:comment "An amplicon sequence variant inferred from sequencing reads after error correction."@en ;
+          rdfs:label "Amplicon sequence variant"@en ,
+                     "Variante de secuencia de amplicón"@es .
+
+
+###  https://example.org/empkg/ontology#Dataset
+empkg:Dataset rdf:type owl:Class ;
+              rdfs:comment "A collection of processed data with a defined origin and processing context."@en ;
+              rdfs:label "Conjunto de datos"@es ,
+                         "Dataset"@en .
+
+
+###  https://example.org/empkg/ontology#EMPOCategory
+empkg:EMPOCategory rdf:type owl:Class ;
+                   rdfs:subClassOf skos:Concept ,
+                                   [ rdf:type owl:Restriction ;
+                                     owl:onProperty empkg:empoLevel ;
+                                     owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+                                     owl:onDataRange xsd:nonNegativeInteger
+                                   ] ;
+                   rdfs:comment """A category in the environmental classification system
+used by the Earth Microbiome Project."""@en ;
+                   rdfs:label "Categoría EMPO"@es ,
+                              "EMPO category"@en .
+
+
+###  https://example.org/empkg/ontology#ReadCountObservation
+empkg:ReadCountObservation rdf:type owl:Class ;
+                           rdfs:subClassOf [ rdf:type owl:Restriction ;
+                                             owl:onProperty empkg:hasASV ;
+                                             owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+                                             owl:onClass empkg:ASV
+                                           ] ,
+                                           [ rdf:type owl:Restriction ;
+                                             owl:onProperty empkg:hasSample ;
+                                             owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+                                             owl:onClass empkg:Sample
+                                           ] ,
+                                           [ rdf:type owl:Restriction ;
+                                             owl:onProperty empkg:sourceDataset ;
+                                             owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+                                             owl:onClass empkg:Dataset
+                                           ] ,
+                                           [ rdf:type owl:Restriction ;
+                                             owl:onProperty empkg:readCount ;
+                                             owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+                                             owl:onDataRange xsd:positiveInteger
+                                           ] ;
+                           owl:disjointWith empkg:TaxonomicAssignment ;
+                           rdfs:comment "A record representing the positive read count of an amplicon sequence variant in a particular sample and processed dataset."@en ;
+                           rdfs:label "Observación de recuento de lecturas"@es ,
+                                      "Read count observation"@en .
+
+
+###  https://example.org/empkg/ontology#Sample
+empkg:Sample rdf:type owl:Class ;
+             rdfs:subClassOf [ rdf:type owl:Restriction ;
+                               owl:onProperty empkg:belongsToStudy ;
+                               owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+                               owl:onClass empkg:Study
+                             ] ,
+                             [ rdf:type owl:Restriction ;
+                               owl:onProperty empkg:hasEMPOCategory ;
+                               owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+                               owl:onClass empkg:EMPOCategory
+                             ] ,
+                             [ rdf:type owl:Restriction ;
+                               owl:onProperty empkg:hasSamplingLocation ;
+                               owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+                               owl:onClass empkg:SamplingLocationRecord
+                             ] ,
+                             [ rdf:type owl:Restriction ;
+                               owl:onProperty empkg:hasSampleID ;
+                               owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+                               owl:onDataRange xsd:string
+                             ] ;
+             rdfs:comment "A portion of biological or environmental material collected for analysis."@en ;
+             rdfs:label "Muestra"@es ,
+                        "Sample"@en .
+
+
+###  https://example.org/empkg/ontology#SamplingLocationRecord
+empkg:SamplingLocationRecord rdf:type owl:Class ;
+                             rdfs:comment """A record of the geographical location associated with
+the collection of a sample, as reported in the source metadata."""@en ;
+                             rdfs:label "Registro de la ubicación de muestreo"@es ,
+                                        "Sampling location record"@en .
+
+
+###  https://example.org/empkg/ontology#Study
+empkg:Study rdf:type owl:Class ;
+            rdfs:subClassOf [ rdf:type owl:Restriction ;
+                              owl:onProperty empkg:hasStudyID ;
+                              owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+                              owl:onDataRange xsd:string
+                            ] ;
+            rdfs:comment "A scientific investigation from which one or more samples originate."@en ;
+            rdfs:label "Estudio"@es ,
+                       "Study"@en .
+
+
+###  https://example.org/empkg/ontology#Taxon
+empkg:Taxon rdf:type owl:Class ;
+            rdfs:subClassOf skos:Concept ,
+                            [ rdf:type owl:Restriction ;
+                              owl:onProperty empkg:taxonRank ;
+                              owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+                              owl:onDataRange xsd:string
+                            ] ;
+            rdfs:comment """A taxonomic concept identified within a particular
+reference classification and its recorded lineage."""@en ;
+            rdfs:label "Taxon"@en .
+
+
+###  https://example.org/empkg/ontology#TaxonomicAssignment
+empkg:TaxonomicAssignment rdf:type owl:Class ;
+                          rdfs:subClassOf [ rdf:type owl:Restriction ;
+                                            owl:onProperty empkg:assignmentForASV ;
+                                            owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+                                            owl:onClass empkg:ASV
+                                          ] ,
+                                          [ rdf:type owl:Restriction ;
+                                            owl:onProperty empkg:assignmentSourceDataset ;
+                                            owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+                                            owl:onClass empkg:Dataset
+                                          ] ,
+                                          [ rdf:type owl:Restriction ;
+                                            owl:onProperty empkg:usesTaxonomicReference ;
+                                            owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+                                            owl:onClass empkg:TaxonomicReference
+                                          ] ,
+                                          [ rdf:type owl:Restriction ;
+                                            owl:onProperty empkg:rawTaxonomicLineage ;
+                                            owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+                                            owl:onDataRange xsd:string
+                                          ] ;
+                          rdfs:comment """A record of the taxonomic classification assigned
+to an amplicon sequence variant in a source dataset."""@en ;
+                          rdfs:label "Taxonomic assignment"@en .
+
+
+###  https://example.org/empkg/ontology#TaxonomicReference
+empkg:TaxonomicReference rdf:type owl:Class ;
+                         rdfs:subClassOf skos:ConceptScheme ,
+                                         [ rdf:type owl:Restriction ;
+                                           owl:onProperty empkg:referenceName ;
+                                           owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+                                           owl:onDataRange xsd:string
+                                         ] ,
+                                         [ rdf:type owl:Restriction ;
+                                           owl:onProperty empkg:referenceVersion ;
+                                           owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+                                           owl:onDataRange xsd:string
+                                         ] ;
+                         rdfs:comment """A versioned taxonomic classification scheme used
+as a reference for assigning taxonomy to sequences."""@en ;
+                         rdfs:label "Taxonomic reference"@en .
+
+
+#################################################################
+#    General axioms
+#################################################################
+
+[ rdf:type owl:AllDisjointClasses ;
+  owl:members ( empkg:ASV
+                empkg:Dataset
+                empkg:ReadCountObservation
+                empkg:Sample
+                empkg:Study
+              )
+] .
+
+
+[ rdf:type owl:AllDisjointClasses ;
+  owl:members ( empkg:ASV
+                empkg:Taxon
+                empkg:TaxonomicAssignment
+                empkg:TaxonomicReference
+              )
+] .
+
+
+###  Generated by the OWL API (version 4.5.29.2024-05-13T12:11:03Z) https://github.com/owlcs/owlapi

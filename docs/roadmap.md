@@ -13,8 +13,8 @@ No se pretende representar cada columna del mapping file automáticamente, reali
 | Fase | Objetivo                                                     | Estado                            |
 | ---- | ------------------------------------------------------------ | --------------------------------- |
 | 0    | Exploración del dominio y de los datos                       | Completada                        |
-| 1    | Ingeniería ontológica                                        | En curso                          |
-| 2    | Población experimental y validación del modelo               | Pendiente                         |
+| 1    | Ingeniería ontológica                                        | Diseño inicial completado (revisable)                          |
+| 2    | Población experimental y validación del modelo               | En curso (P3)                         |
 | 3    | Pipeline reproducible y población del conjunto completo      | Pendiente                         |
 | 4    | Explotación del KG y evaluación                              | Pendiente                         |
 | 5    | Armonización semántica asistida y evaluación de ampliaciones | Pendiente, según alcance acordado |
@@ -50,15 +50,16 @@ flowchart LR
 
 - [x] Estudiar fundamentos de ingeniería ontológica e instalar y aprender el uso básico de Protégé.
 - [x] Estudiar entidades, axiomas, propiedades, OWA, identidad, razonamiento, consistencia y satisfacibilidad; realizar ejercicios introductorios.
-- [ ] Completar el estudio de expresiones complejas y equivalencias (teoría presentada; práctica pendiente de revisión), restricciones, propiedades avanzadas y perfiles OWL pertinentes.
-- [ ] Delimitar dominio, propósito, alcance y requisitos junto al tutor cuando proceda.
-- [ ] Formular y documentar preguntas de competencia y criterios de éxito.
-- [ ] Evaluar ontologías y vocabularios reutilizables (EMPO, ENVO, NCBITaxon, MIxS y otros según necesidades); documentar licencias, versiones, IRIs y estrategia de reutilización.
-- [ ] Diseñar el modelo conceptual: identidad de muestras y estudios, observaciones de secuencia, anotaciones taxonómicas, recuentos, ambiente, mediciones y procedencia.
-- [ ] Resolver patrones de relaciones con atributos, identidad, unidades, información incompleta y evolución de referencias taxonómicas.
-- [ ] Formalizar clases, propiedades, axiomas y anotaciones OWL en Protégé; revisar la consistencia mediante un razonador.
+- [x] Completar ejercicios de expresiones y restricciones OWL (propiedades avanzadas según necesidad).
+- [x] Delimitar alcance inicial y documentar CQ01–CQ06 como requisitos de trabajo.
+- [x] Diseñar módulos A, B y C, identidad y relaciones con atributos.
+- [x] Formalizar `ontology/empkg.ttl` en Protégé; revisión estructural y razonamiento comunicado por el usuario antes de las pruebas ABox.
+- [x] Adoptar reutilización ligera de SKOS; aplazar mapeos externos hasta fase 5.
+- [x] P1: definir IRIs y comprobar identificadores deterministas.
+- [x] P2: especificar mapeo y normalización; pruebas superadas por el usuario.
+- [ ] Revisar e integrar la consolidación documental y los archivos locales en Git.
 
-**Avance (18 de noviembre de 2026):** [apuntes de ingeniería ontológica y OWL](notes/ontology_engineering.md). Se ha trabajado con una ontología didáctica, no con EMPKG-lite v1. La adaptación de LOT y Ontology Development 101 es una propuesta; el alcance, las preguntas de competencia y el modelo formal siguen pendientes. Se priorizará contrastar el alcance y la contribución LLM con el tutor antes de cerrar el diseño.
+**Avance (2 de diciembre de 2026):** diseño candidato, política de IRIs y mapeo documentados en [design/ontology_design.md](design/ontology_design.md), [design/iri_policy.md](design/iri_policy.md) y [design/data_mapping.md](design/data_mapping.md). P3 inicia la evaluación con individuos; no se ha verificado aún un KG en GraphDB. El diseño no queda congelado ante fallos de evaluación.
 
 **Entregables previstos:** ontología inicial (por ejemplo, `ontology/empkg.ttl`), preguntas de competencia, documentación del modelo y decisiones justificadas. Los nombres de clases y propiedades se definirán aquí, no se heredan automáticamente del RDF v0.
 
@@ -75,6 +76,8 @@ flowchart LR
 - [ ] Definir shapes SHACL para requisitos de calidad justificados, distinguiéndolos de axiomas OWL.
 - [ ] Ajustar el modelo y registrar los resultados, incluidos casos negativos.
 
+**Orden de trabajo:** P3 ABox; P4 HermiT y pruebas negativas; P5 SHACL; P6 GraphDB y SPARQL. Fixture inicial `tests/fixtures/empkg_test.ttl` preparado, pendiente de validación por el usuario.
+
 **Entregables:** datos de prueba, consultas, shapes y resultados de validación. No se reutiliza automáticamente el antiguo conjunto de 17 muestras.
 
 **Criterio de cierre:** casos representativos correctamente expresados, consultas con resultados verificables y validaciones acordes con los requisitos.
@@ -83,9 +86,9 @@ flowchart LR
 
 **Objetivo:** automatizar la creación del KG con las fuentes completas del alcance inicial.
 
-- [ ] Definir una especificación de mapeo entre BIOM/TSV y el vocabulario OWL.
+- [x] Definir una especificación de mapeo entre BIOM/TSV y el vocabulario OWL (P2).
 - [ ] Leer las fuentes preservando identificadores y valores originales. Normalizar ausencias y tipos con reglas documentadas.
-- [ ] Generar IRIs estables mediante una estrategia de identidad justificada.
+- [x] Implementar y probar funciones de IRIs estables (P1); verificar la población completa después.
 - [ ] Procesar la matriz dispersa eficientemente, preservando recuentos positivos y procedencia del procesamiento; evitar densificar la matriz completa.
 - [ ] Representar anotaciones taxonómicas, metadatos y mediciones según el modelo aprobado. No confundir valores ausentes con ceros ni inferir taxones no sustentados.
 - [ ] Desarrollar scripts Python/RDFLib y modularizar cuando exista lógica estable y reutilizable. Incorporar pruebas automatizadas.
