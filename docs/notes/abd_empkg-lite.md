@@ -1,20 +1,14 @@
 # Apuntes de Administración de Bases de Datos aplicados a EMPKG-lite
 
-> **Nota:** 
-> estos apuntes recogen conceptos y propuestas de modelado de la etapa inicial del proyecto.
->
-> Las decisiones relacionadas con sample_table.csv y RDF v0 son antecedentes históricos 
-> y no constituyen el diseño vigente de la futura ontología OWL.
->
-> Consultar ../roadmap.md y ../decisions.md para conocer
-> el planteamiento actual del proyecto.
+Estos apuntes recogen el primer boceto del grafo a partir de `sample_table.csv`. Los nombres de entidades y relaciones de las secciones 1–3 pertenecen a esa propuesta. El [diseño vigente](../design/ontology_design.md) utiliza directamente el BIOM y el TSV.
+
 ## Tema ABD 1 — NoSQL y grafos aplicados a EMPKG-lite
 
 El modelo relacional representa los datos como tablas, filas y columnas. Es útil para la limpieza inicial del EMP, pero el objetivo del TFG requiere representar relaciones entre muestras, estudios, localizaciones, entornos, taxones y ontologías. Por eso el proyecto evoluciona desde `sample_table.csv` hacia un Knowledge Graph.
 
-### Decisión para EMPKG-lite
+### Primer boceto
 
-La tabla `sample_table.csv` será el punto de partida limpio. A partir de ella se construirán nodos y relaciones:
+El boceto inicial partía de `sample_table.csv` y contemplaba los siguientes tipos de nodos.
 
 - `Sample`
 - `Study`
@@ -65,31 +59,28 @@ Relaciones iniciales:
 - `Sample -> TaxonOccurrence` mediante `hasTaxonOccurrence`
 - `TaxonOccurrence -> Taxon` mediante `observedTaxon`
 
-### Decisiones
+### Alternativas estudiadas para el prototipo
 
-- Los campos `ph`, `temperature_deg_c`, `salinity_psu` y `oxygen_mg_per_l` se modelarán inicialmente como propiedades numéricas de `Sample`.
-- Las coordenadas y datos espaciales se agruparán en un nodo `Location`.
-- Los campos `env_biome`, `env_feature`, `env_material` y `empo_3` se conservarán inicialmente como texto original dentro de `Environment`.
-- El mapeo a ENVO se hará después, para evitar crear nodos duplicados a partir de cadenas no normalizadas.
-- Las abundancias microbianas se modelarán mediante un nodo intermedio `TaxonOccurrence`, porque la relación entre muestra y taxón tiene propiedades propias como `abundance` o `relative_abundance`.
-
+- Los campos `ph`, `temperature_deg_c`, `salinity_psu` y `oxygen_mg_per_l` se plantearon inicialmente como propiedades numéricas de `Sample`.
+- Las coordenadas y datos espaciales se agrupaban en un nodo `Location`.
+- Los campos `env_biome`, `env_feature`, `env_material` y `empo_3` se contemplaron inicialmente como texto original dentro de `Environment`.
+- El mapeo a ENVO se aplazó para evitar crear nodos duplicados a partir de cadenas no normalizadas.
+- Las abundancias microbianas se propusieron como atributos de un nodo intermedio `TaxonOccurrence`, porque la relación entre muestra y taxón tiene propiedades propias como `abundance` o `relative_abundance`.
 
 ## Tema ABD 3 — RDF aplicado a EMPKG-lite
 
 ### Idea principal
 
-RDF representa conocimiento mediante triples `sujeto-predicado-objeto`. En EMPKG-lite, cada muestra, estudio, localización y entorno se representará como un recurso identificado mediante URI. Los valores simples, como pH, temperatura, latitud o longitud, se representarán como literales tipados.
+Una tripleta RDF tiene sujeto, predicado y objeto. Se pueden usar IRIs para identificar muestras y estudios, y literales tipados para representar mediciones.
 
 ### Decisión inicial
 
-El primer RDF del proyecto no incluirá todavía todas las abundancias del BIOM. Se generará primero un RDF ligero con:
+El diseño preliminar limitaba el RDF a los metadatos de cuatro tipos de recursos.
 
 - `Sample`
 - `Study`
 - `Location`
 - `Environment`
-
-A partir de `sample_table.csv`.
 
 ### Mapeo inicial
 
@@ -101,8 +92,8 @@ A partir de `sample_table.csv`.
 
 ### Criterio de generación
 
-No se generarán triples para valores ausentes (`NaN`, `None`, `not applicable`, `unknown`). Si falta un dato, simplemente no se afirma en el grafo.
+Cuando una medición falta en el TSV, se omite la tripleta de esa propiedad. Un cero explícito sí se conserva.
 
-### Siguiente paso técnico
+### Del prototipo al modelo vigente
 
-Crear un primer script `to_rdf_samples.py` o `03_to_rdf.py` que lea `data/processed/sample_table.csv` y genere `data/processed/empkg_samples.ttl` usando `rdflib`.
+La [transformación actual](../design/data_mapping.md) conserva el recuento por muestra, ASV y conjunto de datos en `ReadCountObservation`. La anotación taxonómica se representa por separado en `TaxonomicAssignment`. Las [consultas CQ02 y CQ04](../design/requirements.md) permiten comprobar esa distinción.

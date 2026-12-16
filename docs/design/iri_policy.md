@@ -1,6 +1,6 @@
 # EMPKG-lite — Política de identificación de recursos (P1)
 
-**Estado:** política operativa experimental, implementada en `src/empkg/identifiers.py` y comprobada por el usuario con `notebooks/01_resource_identity.ipynb`. Fecha: 2026-12-02.
+La política de identificación se implementa en [identifiers.py](../../src/empkg/identifiers.py) y se comprueba en [01_resource_identity.ipynb](../../notebooks/01_resource_identity.ipynb). Las IRIs bajo `example.org` son provisionales.
 
 ## Namespaces
 

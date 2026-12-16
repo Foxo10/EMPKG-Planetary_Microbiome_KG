@@ -1,18 +1,18 @@
 # EMPKG-lite — Diseño ontológico inicial
 
-**Fecha:** 2026-12-02. **Estado:** candidato `0.1.0-draft`, ABox y pruebas iniciales OWL realizadas; pendiente evaluación SHACL y GraphDB. Fuente de este inventario: `empkg(7).ttl` (copia adjunta; guardar localmente como `ontology/empkg.ttl`). 315 tripletas, 12 clases (10 locales y 2 externas), 13 Object Properties (10 locales y 3 externas), 22 Data Properties, 18 restricciones. No hay individuos nombrados en la ontología principal.
+La [ontología `0.1.0-draft`](../../ontology/empkg.ttl) contiene 315 tripletas, 12 clases (10 locales y 2 externas), 13 propiedades de objeto (10 locales y 3 externas), 22 propiedades de datos y 18 restricciones. Los individuos se almacenan en grafos de datos separados.
 
 ## Diseño por módulos
 
 ![Modelo integrado](diagrams/02_modelo_global.svg)
 
-- **A:** Sample, Study, ASV, Dataset y ReadCountObservation. Una observación n-aria preserva una celda positiva de una tabla procesada; no confundir lecturas y organismos.
-- **B:** EMPOCategory y SamplingLocationRecord. Clasificación local como conceptos SKOS con jerarquía explícita; etiquetas ambientales y medidas como literales, registros geográficos por fuente y muestra. El campo country también contiene regiones y océanos; aclarar comentario en una revisión posterior, sin cambiar ahora la ontología.
-- **C:** Taxon, TaxonomicAssignment y TaxonomicReference. Asignación n-aria por ASV y dataset, referencia, anotación original y conceptos locales organizados en SKOS. No afirmar equivalencia con taxones biológicos externos. Greengenes 13.8 como referencia de trabajo, no configuración histórica confirmada.
+- **A. Observaciones.** `ReadCountObservation` relaciona una muestra (`Sample`), una variante (`ASV`) y un conjunto de datos (`Dataset`) con el recuento de lecturas. Cada muestra pertenece a un estudio (`Study`).
+- **B. Contexto ambiental.** `EMPOCategory` representa la clasificación local como conceptos SKOS. Las etiquetas y las mediciones son literales. `SamplingLocationRecord` conserva el registro geográfico de cada muestra. El campo `country` también contiene regiones y océanos.
+- **C. Taxonomía.** `TaxonomicAssignment` conserva la anotación original, su referencia (`TaxonomicReference`) y el linaje de conceptos locales (`Taxon`). Greengenes 13.8 es la referencia de trabajo. La configuración histórica exacta sigue sin confirmarse.
 
 ## Clases y definiciones
 
-Las definiciones siguientes se extraen de los comentarios de la ontología (inglés). No se modifica la TBox.
+Las definiciones en inglés proceden de los comentarios de la ontología.
 
 | Clase | Superclase nombrada | Definición |
 |---|---|---|
@@ -103,8 +103,8 @@ Las definiciones siguientes se extraen de los comentarios de la ontología (ingl
 - Grupo mutuamente disjunto: empkg:ASV, empkg:Taxon, empkg:TaxonomicAssignment, empkg:TaxonomicReference.
 - `empkg:ReadCountObservation` disjunto de `empkg:TaxonomicAssignment`.
 
-No se amplía la disjunción a todas las superclases externas de SKOS. Domain/Range infieren tipos; las cardinalidades son semánticas y, bajo OWA, no exigen que las tripletas estén explícitamente presentes. SHACL y Python verificarán datos observables, tipos, rangos, unicidad y cobertura. Los términos SKOS se declaran con IRIs oficiales sin importar todos sus axiomas; SPARQL recorrerá `skos:broader*`. No se presupone inferencia SKOS completa.
+Los dominios y rangos permiten inferir tipos. Bajo el supuesto de mundo abierto, una cardinalidad mínima en OWL no exige que el valor figure explícitamente en el grafo. Esa comprobación corresponde a SHACL. Las consultas recorren los enlaces `skos:broader` almacenados en los datos.
 
 ## Documentación y evaluación
 
-[Diagramas explicados](diagrams/diagramas_empkg.md), [requisitos](requirements.md), [identidad](iri_policy.md), [mapeo](data_mapping.md). El autor ha comprobado la ABox P3 y las pruebas negativas P4 en Protégé. P7 ha generado la población completa sin modificar esta ontología. P5/P6/P8 comprobarán calidad, consultas e integridad sobre los datos RDF. Las correspondencias ENVO y NCBITaxon y la armonización LLM quedan para una fase posterior.
+El [caso de prueba P3](p3_abox.md) recoge las comprobaciones con HermiT. Los [diagramas](diagrams/diagramas_empkg.md), la [política de identidad](iri_policy.md) y el [mapeo](data_mapping.md) describen la generación de instancias. Los [requisitos](requirements.md) enlazan cada pregunta con su consulta SPARQL.

@@ -6,18 +6,18 @@ Trabajo de Fin de Grado orientado a la construcción de un grafo de conocimiento
 
 Integrar información metataxonómica y metadatos ambientales en un modelo semántico consultable, que permita relacionar muestras, variantes de secuencia, anotaciones taxonómicas, recuentos de lecturas, estudios y contexto ambiental. El proyecto busca preservar la identidad, el significado y la procedencia de los datos, reutilizando ontologías de referencia cuando resulte adecuado.
 
-EMPKG-lite constituye una primera implementación de alcance acotado de la propuesta original de un grafo microbiano a escala planetaria. La armonización asistida por modelos de lenguaje (LLM) forma parte de la motivación del proyecto, pero se abordará de forma controlada después de establecer un KG funcional y criterios de evaluación.
+EMPKG-lite cubre las 2.000 muestras del subconjunto `subset_2k` de EMP Release 1.
 
 ## Datos de partida
 
-Se utiliza el subconjunto `subset_2k` de EMP Release 1:
+Las dos fuentes de `subset_2k` comparten el identificador de muestra.
 
 | Archivo | Contenido |
 |---|---|
 | `emp_deblur_90bp.subset_2k.rare_5000.biom` | Matriz dispersa de recuentos de ASVs y anotaciones taxonómicas |
 | `emp_qiime_mapping_subset_2k.tsv` | Metadatos de las muestras, estudios y ambientes |
 
-Según la exploración realizada en el notebook del proyecto:
+El [notebook de exploración](notebooks/00_explore_biom.ipynb) recoge las características del subconjunto.
 
 | Característica | Valor |
 |---|---:|
@@ -29,11 +29,11 @@ Según la exploración realizada en el notebook del proyecto:
 | Categorías EMPO de nivel 3 | 17 |
 | Columnas del mapping file | 76 |
 
-El alcance inicial es el subconjunto completo de 2.000 muestras, no todo EMP Release 1. Los recuentos describen lecturas procesadas, no cantidades directas de microorganismos. La selección de muestras y el procesamiento limitan las conclusiones ecológicas que pueden extraerse.
+Los recuentos corresponden a lecturas procesadas de amplicones del gen 16S rRNA. Una ASV es una variante de secuencia. Su detección no permite estimar directamente el número de células ni identificar por sí sola una especie.
 
 ## Metodología
 
-Se adopta una estrategia iterativa **Ontology First**: comprender el dominio y establecer los requisitos, diseñar una ontología OWL, probarla con individuos representativos y desarrollar la transformación de datos conforme al modelo. El diseño se basa en toda la información disponible, sin reducirse a las columnas de una tabla ni exigir que todas se incorporen al grafo.
+El diseño sigue el enfoque *Ontology First* y parte de las [preguntas de competencia](docs/design/requirements.md). Las pruebas con instancias, el razonamiento en Protégé y las consultas SPARQL permiten contrastar el modelo con las fuentes.
 
 ```mermaid
 flowchart TD
@@ -43,7 +43,9 @@ flowchart TD
     D --> E[Mapeo de datos y generación RDF con Python]
     F[BIOM y mapping file] --> E
     E --> G[GraphDB]
-    G --> H[Consultas SPARQL y validación SHACL]
+    G --> H[Consultas SPARQL]
+    E -.-> J[Validación SHACL pendiente]
+    J -.-> I
     H -. revisión del modelo .-> C
     H --> I[Evaluación y posibles ampliaciones]
 ```
@@ -58,13 +60,13 @@ flowchart TD
 | SKOS | Clasificaciones EMPO y taxonomía de origen |
 | GraphDB | Almacenamiento y explotación del grafo |
 | SPARQL | Consultas y comprobación de requisitos |
-| SHACL | Validación de la calidad y estructura de los datos RDF |
+| SHACL | Validación estructural prevista para P5 |
 
-Se reutilizan términos SKOS sin importar el vocabulario completo. Las correspondencias verificadas con ENVO y NCBITaxon, y la armonización LLM, se aplazan hasta disponer de un KG operativo.
+Las jerarquías EMPO y taxonómica se representan mediante conceptos locales y propiedades SKOS. El grafo conserva las etiquetas ambientales originales. El mapeo con ENVO y NCBITaxon y la posible intervención de modelos de lenguaje (LLM) quedan fuera de esta versión.
 
 ## Instalación y descarga de datos
 
-Desde la raíz del repositorio, con Conda instalado:
+La instalación requiere Conda. Ejecuta los comandos desde la raíz del repositorio.
 
 ```bash
 conda env create -f environment.yml
@@ -87,7 +89,7 @@ Abrir `notebooks/00_explore_biom.ipynb` para reproducir los análisis. El script
 
 ## Generar la población RDF
 
-Con el entorno `empkg` activo y las fuentes descargadas, seleccionar `LEVEL` en `scripts/build_kg.py` y ejecutar desde la raíz:
+Con las fuentes descargadas, el valor de `LEVEL` en `scripts/build_kg.py` determina la población que se genera.
 
 ```bash
 conda activate empkg
@@ -103,14 +105,15 @@ PYTHONPATH=src python scripts/build_kg.py
 
 El nivel 4 es el valor actual del script. La salida se escribe en `data/processed/empkg_level{LEVEL}.nt`, por bloques de ASVs (`BATCH_SIZE = 2000`), sin densificar la matriz. Los niveles reducidos conservan la identidad del dataset de origen y no son datasets nuevos. Se recomienda N-Triples para la población completa por su menor exigencia de memoria durante la generación.
 
-## Carga en GraphDB (evaluación pendiente)
+## GraphDB y consultas SPARQL
 
-Para preparar la evaluación, crear un repositorio de pruebas en GraphDB e importar por separado los siguientes archivos mediante Workbench:
+Los repositorios locales `empkg-level3` y `empkg-level4` contienen las poblaciones de 17 y 2.000 muestras, respectivamente. Ambos niveles utilizan los mismos identificadores de origen.
 
-1. `ontology/empkg.ttl` (TBox/RBox).
-2. `data/processed/empkg_level4.nt` (población RDF completa).
+Para reproducir la carga en GraphDB Workbench, crea un repositorio vacío para cada nivel. Importa [la ontología](ontology/empkg.ttl) y una única población del nivel elegido. El generador principal produce `data/processed/empkg_level3.nt` o `data/processed/empkg_level4.nt`. En las pruebas de GraphDB Desktop se usaron las poblaciones Turtle (`.ttl`) generadas con `scripts/build_kg_ttl.py`.
 
-Para probar un subconjunto, usar un repositorio distinto e importar la ontología junto al archivo del nivel elegido. No mezclar poblaciones de prueba con la completa. La configuración de inferencia, las comprobaciones SPARQL y la validación SHACL se documentarán tras su evaluación; no se consideran completadas por la generación del archivo RDF.
+En la vista **SPARQL**, selecciona el repositorio y ejecuta el contenido de uno de los [ocho archivos de consulta](queries/). Las [seis preguntas de competencia](docs/design/requirements.md) incluyen los parámetros de ejemplo y los resultados de referencia.
+
+Una comprobación rápida consiste en ejecutar CQ02 para `1001.SKB2` y localizar la misma muestra en CQ06. En ambos niveles, las 1.051 ASV de CQ02 suman 5.000 lecturas. La fila de CQ06 debe reproducir ambas cifras.
 
 ## Resultados de la generación completa (2 de diciembre de 2026)
 
@@ -126,7 +129,7 @@ Para probar un subconjunto, usar un repositorio distinto e importar la ontologí
 | Tiempo de generación local | 163,09 s |
 | Tamaño N-Triples | 1.478,62 MiB |
 
-Resultados de la ejecución local comunicada por el autor, coincidentes con las previsiones de población. No incluyen la ontología ni inferencias; el tiempo es de generación del archivo, no de carga en GraphDB. Véase [mapeo de datos](docs/design/data_mapping.md) para criterios y limitaciones.
+La medición corresponde a la generación local de N-Triples del nivel 4. El recuento excluye las tripletas de la ontología y las inferencias. El tiempo de importación en GraphDB se mide por separado. Véase el [mapeo de datos](docs/design/data_mapping.md).
 
 ## Estructura de trabajo
 
@@ -150,12 +153,13 @@ Resultados de la ejecución local comunicada por el autor, coincidentes con las 
 ├── ontology/
 │   ├── tutorial.ttl             # Práctica independiente
 │   └── empkg.ttl                 # TBox / RBox
+├── queries/                   # CQ01–CQ06 en ocho archivos SPARQL
 ├── scripts/
 │   ├── download_data.py
 │   ├── inspect_data.py
 │   ├── build_kg.py             # Pipeline principal (N-Triples)
 │   ├── build_kg_nt.py          # Versión previa experimental
-│   └── build_kg_ttl.py         # Versión previa experimental
+│   └── build_kg_ttl.py         # Generación alternativa en Turtle
 ├── src/empkg/
 │   ├── identifiers.py
 │   └── normalization.py
@@ -167,7 +171,7 @@ Resultados de la ejecución local comunicada por el autor, coincidentes con las 
 └── README.md
 ```
 
-El punto de entrada recomendado es `scripts/build_kg.py`; las versiones previas no son necesarias para reproducir la población. El fixture pequeño está versionado como prueba. Los archivos generados, incluidos los N-Triples completos, se mantienen fuera del historial Git.
+El generador principal es `scripts/build_kg.py`. La [ABox experimental](tests/fixtures/empkg_test.ttl) está versionada para las pruebas. Las poblaciones generadas se guardan en `data/processed/`, fuera de Git.
 
 ## Comprobar identidad y normalización
 
@@ -176,11 +180,11 @@ conda activate empkg
 PYTHONPATH=src python -m unittest discover -s tests -v
 ```
 
-Ejecutar también `notebooks/01_resource_identity.ipynb`. P1 y P2 se han ejecutado localmente sin errores. Estas pruebas no sustituyen la evaluación del RDF completo.
+El [notebook de identidad](notebooks/01_resource_identity.ipynb) comprueba las claves de los recursos. Las pruebas unitarias cubren la normalización de los datos de entrada.
 
 ## Estado y documentación
 
-La exploración y el diseño inicial (módulos A, B y C) están completados. La ontología candidata `0.1.0-draft` contiene 10 clases propias, 2 externas, 13 propiedades de objeto, 22 propiedades de datos y 18 restricciones OWL. Se han definido la identidad y el mapeo estructural (P1 y P2). La ABox de P3 y las pruebas de razonamiento P4 se han comprobado en Protégé según la ejecución del autor. P7 ha generado la población completa en N-Triples, con las estadísticas previstas. Quedan pendientes la comprobación de carga y consultas sobre el KG completo en GraphDB, la validación SHACL y la evaluación final (P8). El namespace público y el alcance de la armonización se acordarán con el tutor.
+La ontología `0.1.0-draft` se ha probado con una ABox reducida en Protégé. El generador cubre las 2.000 muestras y las consultas CQ01–CQ06 se han contrastado con el BIOM y el TSV para los casos descritos. Quedan pendientes la validación SHACL, el registro de la configuración de inferencia y la evaluación de rendimiento en GraphDB.
 
 - [Roadmap](docs/roadmap.md) y [decisiones](docs/decisions.md).
 - [Requisitos y preguntas de competencia](docs/design/requirements.md).
@@ -188,4 +192,4 @@ La exploración y el diseño inicial (módulos A, B y C) están completados. La 
 - [Política de IRIs](docs/design/iri_policy.md) y [mapeo de datos](docs/design/data_mapping.md).
 - [Diagramas](docs/design/diagrams/diagramas_empkg.md) y [prueba inicial P3](docs/design/p3_abox.md).
 - [Fundamentos bioinformáticos](docs/notes/emp_bioinformatics_fundamentals.md), [ingeniería ontológica](docs/notes/ontology_engineering.md) y [apuntes ABD](docs/notes/abd_empkg-lite.md).
-- [Propuesta original](docs/original_project_proposal.md): antecedente histórico, no especificación vigente.
+- [Propuesta original del TFG](docs/original_project_proposal.md).

@@ -3,7 +3,7 @@
 *EMPKG-lite — Apuntes de aprendizaje del TFG*  
 **Versión:** 18 de noviembre de 2026.
 
-Este documento continúa los [fundamentos bioinformáticos y semánticos](emp_bioinformatics_fundamentals.md) y los [apuntes de ABD](abd_empkg-lite.md). Recoge los bloques 1, 2.1 y 2.2 de aprendizaje y la teoría y prácticas propuestas del bloque 2.3. No constituye la especificación de la ontología EMPKG-lite v1. Los ejemplos son ficticios y sus clases, propiedades, axiomas e IRIs no son decisiones de producción. Las referencias al final permiten ampliar y verificar los conceptos.
+Estos apuntes complementan los [fundamentos bioinformáticos](emp_bioinformatics_fundamentals.md) y los [apuntes de ABD](abd_empkg-lite.md). Los ejercicios de [tutorial.ttl](../../ontology/tutorial.ttl) son independientes del [modelo de EMPKG-lite](../design/ontology_design.md).
 
 ## Índice
 
@@ -14,7 +14,7 @@ Este documento continúa los [fundamentos bioinformáticos y semánticos](emp_bi
 - [5. Semántica y razonamiento](#5-semántica-y-razonamiento)
 - [6. Expresiones complejas y equivalencia](#6-expresiones-complejas-y-equivalencia)
 - [7. Aplicación al dominio EMP](#7-aplicación-al-dominio-emp)
-- [8. Prácticas y estado de aprendizaje](#8-prácticas-y-estado-de-aprendizaje)
+- [8. Prácticas en Protégé](#8-prácticas-en-protégé)
 - [9. Preguntas de repaso](#9-preguntas-de-repaso)
 - [Referencias](#referencias)
 
@@ -28,9 +28,9 @@ La ingeniería ontológica estudia cómo especificar, desarrollar, evaluar y man
 |---|---|---|
 | TBox | Conocimiento terminológico: clases y sus axiomas | `SoilSample SubClassOf Sample` |
 | ABox | Afirmaciones sobre individuos | `sample_01 Types SoilSample` |
-| RBox | Axiomas sobre relaciones o propiedades | `hasSample InverseOf belongsToStudy` (si ambas significan esa relación inversa) |
+| RBox | Axiomas sobre relaciones o propiedades | `hasParent SubPropertyOf hasAncestor` (ejemplo) |
 
-La distinción es conceptual: estos componentes pueden aparecer en el mismo documento OWL o separarse en archivos. En el proyecto se separarán el vocabulario, los datos generados y las formas de validación; esta división no obliga a un número concreto de archivos.
+Los axiomas y las instancias pueden residir en el mismo archivo o en archivos separados. EMPKG-lite mantiene la ontología y las poblaciones de datos en ficheros distintos.
 
 ### 1.2. Enfoques metodológicos
 
@@ -39,9 +39,8 @@ La distinción es conceptual: estos componentes pueden aparecer en el mismo docu
 | Ontology First | Diseñar los requisitos y el modelo semántico antes del nuevo pipeline de población. Es la estrategia acordada (D04). |
 | Ontology Development 101 [1] | Guía introductoria: delimitar alcance, considerar reutilización, identificar términos, organizar clases y propiedades, definir sus características y crear instancias. |
 | LOT (Linked Open Terms) [2] | Marco iterativo de especificación de requisitos, implementación, publicación y mantenimiento. |
-| METHONTOLOGY / NeOn | Alternativas mencionadas durante el estudio; aún no se han estudiado en profundidad ni seleccionado. |
 
-**Propuesta metodológica:** emplear una adaptación ligera de LOT y Ontology Development 101 dentro del enfoque Ontology First. No se afirma una aplicación íntegra de LOT ni se ha ratificado con el tutor. El objetivo es evitar documentación innecesaria y mantener trazabilidad entre requisitos, decisiones, axiomas y pruebas.
+El proyecto sigue un enfoque iterativo. Las preguntas de competencia orientan el diseño y las pruebas con datos permiten revisar los axiomas.
 
 ```mermaid
 flowchart TD
@@ -53,9 +52,9 @@ flowchart TD
     E --> F[Incremento documentado y versionado]
 ```
 
-Las preguntas de competencia expresan en lenguaje natural qué debe permitir responder el modelo. Por ejemplo, «¿qué recuentos tiene una ASV determinada en las muestras de suelo no salino?». Obligan a identificar muestras, ASVs, clasificación ambiental, recuentos y contexto de la tabla, sin fijar aún sus nombres ni cómo se representan. Después pueden traducirse a consultas de prueba y compararse con resultados conocidos. Las preguntas definitivas se definirán en la fase de requisitos.
+Una pregunta como «¿qué recuentos tiene una ASV determinada en las muestras de suelo no salino?» identifica los elementos que debe relacionar el grafo. Las [preguntas de competencia](../design/requirements.md) se acompañan de consultas SPARQL y resultados de referencia.
 
-Ontology First no significa diseñar una ontología exhaustiva sin tocar datos. Las pruebas pequeñas son necesarias para retroalimentar el modelo; el dataset completo `subset_2k` sigue determinando el alcance de diseño. No es necesario repetir la exploración general del BIOM/TSV.
+El nivel 3 cubre las categorías ambientales con un ejemplo de cada una. El nivel 4 permite evaluar las 2.000 muestras de `subset_2k`.
 
 ## 2. OWL y sus fundamentos
 
@@ -99,13 +98,13 @@ Si se modifican axiomas, sincronizar o reiniciar el razonador antes de interpret
 | Etiqueta | `EMPKG-lite Tutorial` |
 | Archivo | `tutorial.ttl` |
 
-El prefijo `:` abrevia IRIs; cambiarlo no renombra las entidades existentes. Cambiar la IRI de ontología tampoco modifica por sí solo las IRIs de todas las entidades. Si es necesario, usar las opciones de refactorización de Protégé y comprobar el archivo exportado. `@base` permite resolver IRIs relativas; no es una declaración de identidad de todos los recursos. En el primer tutorial se detectó una divergencia de namespaces entre las exportaciones Turtle y RDF/XML, corregida en la copia posterior. El dominio `example.org` se utiliza exclusivamente para ejemplos.
+El prefijo `:` abrevia IRIs. Cambiar su nombre no renombra las entidades. La declaración `@base` permite resolver IRIs relativas. En las pruebas se utiliza el dominio `example.org`.
 
 ### 3.2. Serializaciones
 
 Turtle (`.ttl`) y RDF/XML (`.rdf`) pueden representar el mismo grafo RDF. OWL es un lenguaje, no una extensión de archivo. `.owl` no identifica por sí sola una sintaxis; OWL/XML puede expresar axiomas OWL sin ser una serialización RDF. Manchester (`.omn`) facilita la lectura humana y las expresiones en Protégé; N-Triples (`.nt`) es otra serialización RDF.
 
-Se propone Turtle como formato principal de la futura ontología por legibilidad, interoperabilidad con las herramientas del proyecto y revisión de cambios en Git. No hace falta duplicar la ontología en varios formatos. Comparar grafos (incluidos los nodos en blanco mediante isomorfismo), no solamente el texto, para comprobar equivalencia de serializaciones RDF. La IRI y el formato definitivo de producción se documentarán cuando proceda.
+La ontología se guarda en Turtle y el generador principal serializa los datos en N-Triples. La comparación de dos serializaciones de un mismo grafo se basa en sus tripletas, teniendo en cuenta el isomorfismo de los nodos en blanco.
 
 ## 4. Entidades, axiomas y propiedades
 
@@ -223,8 +222,6 @@ El mismo razonamiento se aplicó a `SpecialSample`, subclase de `Sample` y `ASV`
 
 ## 6. Expresiones complejas y equivalencia
 
-**Estado:** teoría estudiada/presentada en el bloque 2.3; ejercicios propuestos, pendientes de confirmación y revisión. No se da por completado el bloque.
-
 ### 6.1. Constructores de clase
 
 | Manchester | RDF/OWL | Significado |
@@ -281,14 +278,14 @@ Class: AcidicSample
 
 `some` expresa que existe al menos un valor que satisface la condición. En el segundo ejemplo, `sample_01` con pH 6,4 sería clasificada como AcidicSample. Una muestra sin valor conocido no queda automáticamente fuera de esa clase; tampoco un valor de pH igual o superior a 7 excluye que exista otro valor ácido si no se ha limitado la propiedad. La clasificación didáctica no pretende definir todas las condiciones científicas para caracterizar una muestra como ácida.
 
-Las demás restricciones (`only`, `value`, `min`, `max`, `exactly`), las propiedades avanzadas y los perfiles OWL se estudiarán posteriormente. No se considera completada esa parte.
+La [lista de restricciones del modelo](../design/ontology_design.md) contiene ejemplos de cardinalidad con `exactly` y `max`.
 
 ## 7. Aplicación al dominio EMP
 
 ### 7.1. Identidad y significado biológico
 
 - Dos ASVs con secuencias distintas en el contexto del BIOM de Deblur de 90 bases son variantes distintas, aunque compartan género. `owl:sameAs` entre ambas sería una identificación errónea; compartir taxonomía no implica identidad. La ASV, el taxón y la asignación taxonómica con referencia y versión son conceptos diferentes.
-- Coordenadas coincidentes no bastan para afirmar identidad de lugares, muestras ni eventos. La estrategia de identidad geográfica sigue pendiente.
+- La identidad del registro geográfico depende de la fuente y de la muestra. Dos muestras pueden compartir coordenadas sin compartir registro.
 - Una categoría EMPO es distinta de un valor medido y de una etiqueta ENVO. La reutilización de clases, propiedades o vocabularios externos requerirá comprobar sus IRIs, significado y versiones, no solo semejanza textual.
 
 ### 7.2. Recuentos como relaciones con atributos
@@ -300,18 +297,27 @@ El BIOM del proyecto contiene 2.000 muestras, 155.002 ASVs y 858.173 pares posit
 | ASV 1 | 100 | 400 |
 | ASV 2 | 200 | 50 |
 
-Una propiedad `hasObservedASV` puede expresar la relación binaria, pero no conserva por sí sola el recuento de cada par. Guardar los recuentos directamente sobre la ASV o sobre la muestra pierde esa asociación. Un patrón de relación n-aria [7], análogo a una tabla intermedia con atributos, es una alternativa que habrá que evaluar:
+Una relación binaria entre muestra y ASV no permite expresar por sí sola el recuento en un conjunto de datos concreto. El modelo utiliza una relación n-aria [7] mediante `ReadCountObservation`. El siguiente ejemplo representa la primera fila de la tabla.
 
 ```turtle
-:obs_01 a :ReadCountObservation ;
-    :sample :sample_01 ; :asv :asv_01 ;
-    :readCount 100 ; :sourceDataset :DatasetA .
-:obs_02 a :ReadCountObservation ;
-    :sample :sample_02 ; :asv :asv_01 ;
-    :readCount 400 ; :sourceDataset :DatasetA .
+@prefix empkg: <https://example.org/empkg/ontology#> .
+@prefix ex: <https://example.org/ejemplo/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+ex:obs_01 a empkg:ReadCountObservation ;
+    empkg:hasSample ex:sample_01 ;
+    empkg:hasASV ex:asv_01 ;
+    empkg:readCount "100"^^xsd:positiveInteger ;
+    empkg:sourceDataset ex:DatasetA .
+
+ex:obs_02 a empkg:ReadCountObservation ;
+    empkg:hasSample ex:sample_02 ;
+    empkg:hasASV ex:asv_01 ;
+    empkg:readCount "400"^^xsd:positiveInteger ;
+    empkg:sourceDataset ex:DatasetA .
 ```
 
-No se ha adoptado este vocabulario ni estimado el tamaño final del grafo con él. Evitar generar las más de 310 millones de combinaciones posibles de la matriz; la elección de representación de recuentos sigue abierta.
+El generador materializa las 858.173 celdas positivas de la tabla dispersa.
 
 ### 7.3. Ceros, ausencias y validación
 
@@ -319,35 +325,19 @@ Un cero en el BIOM completo significa que no se registraron lecturas de esa vari
 
 OWL permite expresar consecuencias lógicas del modelo; SHACL permite verificar que un grafo contiene propiedades requeridas, valores de un tipo válido, etc. Las formas SHACL deberán diseñarse a partir de requisitos, no imponer completitud arbitraria a datos ambientales incompletos. Por ejemplo, solo 284 muestras tienen pH disponible según la exploración. La ausencia de medición no debería excluir una muestra.
 
-### 7.4. Decisiones que aún no están tomadas
+## 8. Prácticas en Protégé
 
-No se han cerrado las preguntas de competencia, la reutilización de EMPO/ENVO/NCBITaxon/MIxS, el patrón de recuentos y procedencia, la identidad y los namespaces de producción, la cobertura de metadatos experimentales, la separación de axiomas y formas SHACL ni los criterios de evaluación. Las clases experimentales `AcidicSample`, `MixedSample`, `SoilSample`, etc. no se adoptan automáticamente. La contribución LLM y su prioridad deben ratificarse con el tutor conforme al roadmap.
+Los ejercicios se pueden reproducir en [tutorial.ttl](../../ontology/tutorial.ttl). Los resultados esperados se deducen de los axiomas del ejemplo.
 
-## 8. Prácticas y estado de aprendizaje
-
-### 8.1. Tutorial de Protégé
-
-La última copia facilitada para revisión (`tutorial(1).ttl`) contiene 5 clases (`Sample`, `SoilSample`, `WaterSample`, `Study`, `ASV`), 2 propiedades de objeto, 3 propiedades de datos y 5 individuos nombrados; el namespace experimental está corregido. En esa copia `ASV` es disjunta de `Study`, no de `Sample`, y `sample_03` está tipada explícitamente como `Sample`. Se recomendó añadir la disjunción `Sample`/`ASV` y retirar el tipo explícito de `sample_03` para observar la inferencia de dominio. No se dispone de una copia posterior que confirme estos cambios. No se incluye el tutorial como ontología de producción.
-
-| Práctica | Resultado o estado |
+| Práctica | Qué comprobar con el razonador |
 |---|---|
-| Jerarquía de clases y disjunción SoilSample/WaterSample | Realizada según el usuario; estructura presente en el tutorial revisado |
-| Propiedades de objeto/datos, anotaciones y dominio/rango | Práctica realizada; el archivo anterior requiere los ajustes indicados para demostrar exactamente la inferencia |
-| Igualdad y desigualdad simultáneas | El usuario observó inconsistencia en HermiT; no se ha reproducido independientemente |
-| Consultas DL y OWA | Comprensión comprobada en las respuestas; resultados esperados documentados |
-| MixedSample y SpecialSample | Distinción entre insatisfacibilidad e inconsistencia consolidada mediante correcciones y repaso |
-| Expresiones `and`, `or`, `not` y equivalencias | Teoría desarrollada y práctica propuesta; ejecución pendiente de acreditar |
+| Dominio de `belongsToStudy` | `sample_03` se clasifica como `Sample` a partir de su relación con `study_01`. |
+| Disjunción de `SoilSample` y `WaterSample` | Un individuo de ambas clases haría inconsistente el ejemplo. |
+| Intersección y equivalencia | `sample_01` es una muestra de suelo con pH 6,4. Se puede consultar su pertenencia a `AcidicSoilSample`. |
+| Unión y complemento | Comparar los resultados de `SoilOrWaterSample` y `NonSoilSample` para una muestra sin clasificación ambiental explícita. |
+| Identidad | `sample_01` y `sample_04` comparten el literal `S1`. La coincidencia del texto por sí sola no establece la identidad de ambos individuos. |
 
-Ejercicio de reanudación: definir `SoilOrWaterSample EquivalentTo SoilSample or WaterSample`, `NonSoilSample EquivalentTo Sample and not SoilSample`, `StudiedSample` y `AcidicSample` como en §6.3. Comparar los resultados de `AcidicSoilSample` usando primero `SubClassOf` y después `EquivalentTo`, sin declarar individuos de ella. Consultar las expresiones anónimas equivalentes. Comprobar el resultado en la jerarquía inferida. Si se mantiene el estado de los ejercicios previos, se espera que `sample_01` sea ácida y de suelo, `sample_02` sea de agua y no de suelo, y que las muestras sin clasificación ambiental no se clasifiquen automáticamente como no suelo. Verificar el archivo actualizado antes de afirmar resultados observados.
-
-### 8.2. Siguientes pasos
-
-1. Terminar y revisar el bloque 2.3; estudiar las restricciones y propiedades avanzadas esenciales sin demorar innecesariamente el diseño.
-2. Delimitar los requisitos y las preguntas de competencia prioritarias, incorporando los acuerdos con el tutor.
-3. Evaluar vocabularios y patrones de representación; elaborar un modelo conceptual mínimo con recuentos y taxonomía además de muestras.
-4. Formalizar una primera ontología OWL y probarla con individuos representativos, razonamiento, consultas y validaciones, según el [roadmap](../roadmap.md).
-
-La reunión con el tutor constituye una oportunidad de validar el alcance antes de invertir trabajo en decisiones ontológicas más costosas. No existe todavía una ontología v1 ni un nuevo KG funcional.
+Las [pruebas P3 y P4](../design/p3_abox.md) corresponden al modelo de EMPKG-lite.
 
 ## 9. Preguntas de repaso
 

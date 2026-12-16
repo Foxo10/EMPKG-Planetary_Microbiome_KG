@@ -5,9 +5,7 @@
 **EMPKG-lite — Apuntes de aprendizaje del TFG**  
 **Versión:** 17 de noviembre de 2026.
 
-Este documento reúne los fundamentos científicos, computacionales y semánticos estudiados durante la revisión del notebook [`00_explore_biom.ipynb`](../../notebooks/00_explore_biom.ipynb). Está pensado como material de consulta para el TFG y para el estudio de bioinformática, no como especificación definitiva de la ontología ni como memoria final del proyecto.
-
-**Cómo leerlo:** los resultados identificados como *EMP* proceden de las salidas guardadas en el notebook actualizado; los ejemplos didácticos son ficticios salvo indicación contraria. Las propuestas de representación del conocimiento son hipótesis de diseño que deberán contrastarse mediante preguntas de competencia, fuentes de referencia y validación. Las referencias numeradas enlazan a documentación y artículos de apoyo al final del documento.
+Los datos marcados como *EMP* proceden del [notebook de exploración](../../notebooks/00_explore_biom.ipynb). Los ejemplos didácticos se identifican en el texto. El [diseño del grafo](../design/ontology_design.md) y la [transformación de las fuentes](../design/data_mapping.md) se documentan por separado.
 
 ## Índice
 
@@ -50,7 +48,7 @@ Este documento reúne los fundamentos científicos, computacionales y semántico
     - [5.6. Diferencias entre RDF, OWL y SHACL](#56-diferencias-entre-rdf-owl-y-shacl)
     - [5.7. Limitaciones y futuras ampliaciones](#57-limitaciones-y-futuras-ampliaciones)
   - [Apéndice A. Organización técnica y reproducibilidad](#apéndice-a-organización-técnica-y-reproducibilidad)
-  - [Apéndice B. Preguntas de repaso y respuestas corregidas](#apéndice-b-preguntas-de-repaso-y-respuestas-corregidas)
+  - [Apéndice B. Preguntas de repaso y respuestas](#apéndice-b-preguntas-de-repaso-y-respuestas)
     - [B.1. Fuentes, BIOM y almacenamiento](#b1-fuentes-biom-y-almacenamiento)
     - [B.2. Metataxonomía y métricas](#b2-metataxonomía-y-métricas)
     - [B.3. Taxonomía](#b3-taxonomía)
@@ -355,7 +353,7 @@ sample_counts = sample_counts[sample_counts > 0]
 
 `sample_counts > 0` genera una serie booleana; al utilizarla entre corchetes, se conservan únicamente los índices donde la condición es verdadera. Si la serie era `[25, 0, 120, 0, 15]`, queda `[25, 120, 15]` con sus IDs originales. La suma permanece en 160, pero la longitud pasa de 5 a 3. En `asv_counts` el índice consta de muestras en vez de ASVs, y se aplica la misma lógica. No se modifica la tabla BIOM original. Para calcular prevalencia, el denominador debe seguir siendo el total de muestras, no la longitud filtrada.
 
-Versiones registradas en la ejecución adjunta: Python 3.11.15, biom-format 2.1.17, h5py 3.16.0, NumPy 2.4.6 y Pandas 3.0.3. Estos datos describen el entorno observado; `environment.yml` no garantiza por sí solo una reproducción exacta si no se fijan las versiones.
+La ejecución del notebook utilizó Python 3.11.15, biom-format 2.1.17, h5py 3.16.0, NumPy 2.4.6 y pandas 3.0.3. El archivo `environment.yml` permite instalar las dependencias, aunque algunas versiones pueden variar.
 
 ---
 
@@ -520,7 +518,7 @@ En el notebook original se sobrescribían los índices aleatorios por los primer
 
 Dos ASVs pueden compartir el mismo linaje. A su vez, una ASV puede recibir clasificaciones diferentes según el procedimiento y la versión de la referencia. No es correcto sobrescribir una anotación por otra automáticamente, ni suponer que una referencia es siempre mejor.
 
-Para el futuro KG conviene distinguir secuencia, anotación, taxón y procedencia. Una etiqueta de Greengenes no es automáticamente equivalente a una entidad NCBITaxon. Hay que verificar la correspondencia del rango, linaje y versión, y documentar las ambigüedades.
+El modelo distingue secuencia, anotación, taxón y procedencia. Una etiqueta de Greengenes no es automáticamente equivalente a una entidad NCBITaxon. Hay que verificar la correspondencia del rango, linaje y versión, y documentar las ambigüedades.
 
 ---
 
@@ -718,7 +716,7 @@ flowchart LR
     B --> E[Unión por sample_id]
     D --> E
     E --> F[Exploración integrada]
-    F --> G[Requisitos del futuro KG]
+    F --> G[Requisitos del KG]
 ```
 
 La igualdad de conjuntos no verifica la unicidad: `set(["S1", "S1", "S2"]) == set(["S1", "S2"])` es verdadera, aunque una fuente contiene un duplicado. La cardinalidad debe comprobarse antes de unir los datos.
@@ -840,14 +838,14 @@ flowchart LR
 
 El diagrama ilustra necesidades del dominio, no una lista obligatoria de clases OWL. Una entidad puede ser una clase, individuo o recurso estructurado según su significado y el patrón empleado. Un rango taxonómico, una etiqueta y una clase biológica no deben confundirse.
 
-El siguiente paso funcional consistirá en definir preguntas de competencia: qué hechos debe poder expresar el modelo y qué consultas debe responder. Ejemplos de preguntas preliminares:
+Las dos fuentes permiten formular preguntas como las siguientes.
 
 - ¿Qué muestras clasificadas como suelo no salino registran una secuencia concreta?
 - ¿Qué recuentos tiene una ASV y en qué muestras se observaron?
 - ¿Qué anotaciones taxonómicas y versiones de referencia se asocian a una variante?
 - ¿Qué muestras de un ambiente concreto tienen pH disponible, y cuáles carecen de información?
 
-Estas preguntas ayudarán a decidir clases, relaciones y requisitos de validación. La estructura de las columnas es una fuente de requisitos, no la ontología en sí.
+Las [preguntas de competencia](../design/requirements.md) concretan qué información debe poder recuperarse en cada consulta.
 
 <a name="5-6-diferencias-entre-rdf-owl-y-shacl"></a>
 
@@ -874,20 +872,17 @@ La separación de responsabilidades evita imponer restricciones excesivas a los 
 
 ### 5.7. Limitaciones y futuras ampliaciones
 
-**Limitaciones confirmadas o inherentes al análisis:**
+**Alcance del análisis exploratorio**
 
 - El dataset estudiado es un subconjunto histórico de 2.000 muestras. Los resultados no representan necesariamente la composición de todos los ambientes del planeta.
 - Se trabaja con datos procesados y rarefaccionados a 5.000 lecturas por muestra, no con FASTQ originales.
 - Los recuentos dependen de sesgos técnicos y biológicos. Las ASVs de 90 bases no equivalen a especies o células.
-- La cobertura taxonómica se calculó en 5.000 ASVs aleatorias; el parser y la asignación no se validaron exhaustivamente sobre todas las ASVs.
+- El notebook estima la cobertura taxonómica sobre 5.000 ASV aleatorias. El [análisis de la población completa](../design/data_mapping.md) describe por separado los 155.002 linajes del BIOM.
 - Las etiquetas de contexto ambiental y valores numéricos requieren verificar validez, unidades y correspondencias semánticas. El notebook solo analiza disponibilidad y ejemplos.
-- No se han realizado análisis estadísticos causales, ni construido una nueva ontología, ni validado un KG con SHACL en este notebook.
+- Los resultados son descriptivos. La distribución de los estudios y de los ambientes condiciona las comparaciones.
 
-**Aplicación al proyecto:** conservar los datos originales, separar exploración de procesamiento, definir la ontología antes de adaptar la generación RDF y comprobar el modelo mediante consultas y validaciones. Las decisiones sobre materialización de métricas, identidad geográfica, representación de datos incompletos y políticas de anotación se tomarán posteriormente.
+Una ampliación a tablas OTU exigiría comprobar la región, el método de procesamiento, la referencia taxonómica, las muestras compartidas y la profundidad de rarefacción. Una OTU y una ASV representan unidades diferentes.
 
-**Ampliación prevista, no implementada:** utilizar tablas OTU de EMP (por ejemplo, las basadas en SILVA) para evaluar si el modelo y el pipeline son extensibles más allá de Deblur. Una posible abstracción sería un concepto general de rasgo de secuencia (*sequence feature*) que distinga ASVs de OTUs. No se deben identificar OTUs y ASVs como si fueran la misma unidad. Antes de comparar resultados habrá que verificar profundidad, región, método, versión de referencia, intersección de muestras y tratamiento de ausencias; los distintos procedimientos pueden tener profundidades de rarefacción diferentes. Otra posibilidad es reclasificar las mismas ASVs con SILVA y comparar asignaciones sin cambiar necesariamente las variantes de partida.
-
-La armonización mediante LLM, el mapeo a ENVO/NCBITaxon y la integración de nuevos datasets deben abordarse después de disponer de un modelo semántico funcional y criterios de calidad explícitos. Las sugerencias de un LLM no constituyen por sí mismas evidencia de equivalencia ontológica.
 
 ---
 
@@ -895,34 +890,31 @@ La armonización mediante LLM, el mapeo a ENVO/NCBITaxon y la integración de nu
 
 ## Apéndice A. Organización técnica y reproducibilidad
 
-El trabajo de reorganización separa los archivos originales, los resultados generados y los componentes versionados. Este apéndice recoge las decisiones de Git adoptadas en la conversación, sin sustituir al README ni a las instrucciones definitivas de ejecución.
+El [README](../../README.md) describe la instalación y la generación de datos. El repositorio distingue las fuentes de entrada, las salidas regenerables y los recursos de prueba.
 
 | Ruta                              | Criterio                                                                                     |
 | --------------------------------- | -------------------------------------------------------------------------------------------- |
 | `data/raw/`                       | Datos descargados, conservados intactos localmente, ignorados por Git                        |
 | `data/inspection/`                | Resultados regenerables de inspección, ignorados                                             |
-| `data/processed/`                 | Resultados derivados (CSV, TTL), ignorados                                                   |
-| `data/examples/`, `data/samples/` | Ejemplos y subconjuntos pequeños de prueba que pueden justificarse como archivos versionados |
+| `data/processed/` | Poblaciones RDF generadas en N-Triples o Turtle, fuera de Git |
+| `tests/fixtures/` | ABox experimental y catálogo para las pruebas de Protégé |
 | `notebooks/`                      | Exploración, aprendizaje y resultados interpretados                                          |
 | `scripts/`                        | Procesos reproducibles                                                                       |
-| `src/empkg/`                      | Código reutilizable, pendiente de consolidación                                              |
+| `src/empkg/` | Identidad de recursos y normalización de valores |
+| `queries/` | Consultas SPARQL de las preguntas de competencia |
 | `docs/notes/`                     | Apuntes técnicos y académicos                                                                |
 
 Los archivos originales no se modifican; ello facilita la trazabilidad y la reproducibilidad. Los principios FAIR (localizables, accesibles, interoperables y reutilizables) orientan el trabajo de datos [15], aunque no prohíben literalmente modificar archivos. Preservar la fuente y registrar las transformaciones es una buena práctica que ayuda a cumplirlos.
 
 Las reglas `.gitignore` deben basarse en finalidad y ubicación, no solo en extensiones como `*.tsv` o `*.txt`. `git rm --cached` retira archivos del índice sin borrar inmediatamente la copia local; los datos siguen presentes en commits anteriores. Antes de cambiar a ramas donde aún están versionados o integrar sus eliminaciones, conviene respaldar las copias locales fuera del repositorio.
 
-**Flujo de ramas acordado:** `main` conserva hitos estables, `develop` integra cambios revisados y cada tarea tiene una rama temporal (`feature/`, `fix/`, `refactor/`, `chore/`, `docs/`, `experiment/`). Actualmente la reorganización se trabaja en `chore/repository-cleanup`. Los tags se han pospuesto por decisión del proyecto. El uso de merges explícitos `--no-ff` ayuda a visualizar la integración de tareas; `--ff-only` es adecuado para avanzar referencias sin crear merges artificiales.
-
-No se pretende versionar indiscriminadamente todos los datos derivados ni rehacer la modularización en el notebook. Los apuntes explican el conocimiento aprendido; el notebook conserva código y evidencias; los scripts ejecutan procesos repetibles y la memoria final justificará metodología y resultados.
+La estrategia de ramas y los criterios para versionar datos se recogen en el [registro de decisiones](../decisions.md).
 
 ---
 
-<a name="apendice-b-preguntas-de-repaso-y-respuestas-corregidas"></a>
+<a name="apendice-b-preguntas-de-repaso-y-respuestas"></a>
 
-## Apéndice B. Preguntas de repaso y respuestas corregidas
-
-Estas preguntas condensan los ejercicios de comprensión de la conversación, con las respuestas finales corregidas. Sirven para comprobar que se comprenden los conceptos antes de trabajar con OWL y Protégé.
+## Apéndice B. Preguntas de repaso y respuestas
 
 <a name="b-1-fuentes-biom-y-almacenamiento"></a>
 
@@ -1041,7 +1033,7 @@ Estas preguntas condensan los ejercicios de comprensión de la conversación, co
 
 ## Referencias y fuentes de estudio
 
-**Fuente de los resultados empíricos:** notebook [`00_explore_biom.ipynb`](../../notebooks/00_explore_biom.ipynb), secciones 4–9, versión revisada el 17 de noviembre de 2026. Las cifras de cobertura, métricas, ejemplos e identificadores proceden de sus salidas guardadas, no de una nueva ejecución independiente de este documento. Los archivos BIOM/TSV locales son necesarios para reproducirlas.
+Los resultados de exploración proceden de las secciones 4–9 del [notebook del 17 de noviembre de 2026](../../notebooks/00_explore_biom.ipynb). Para reproducirlos se necesitan el BIOM y el TSV del subconjunto `subset_2k`.
 
 1. Thompson, L. R., et al. (2017). *A communal catalogue reveals Earth's multiscale microbial diversity*. Nature, 551, 457–463. [DOI: 10.1038/nature24621](https://doi.org/10.1038/nature24621) · [Texto completo](https://pmc.ncbi.nlm.nih.gov/articles/PMC6192678/). Metodología y contexto de EMP Release 1.
 2. Callahan, B. J., McMurdie, P. J., y Holmes, S. P. (2017). *Exact sequence variants should replace operational taxonomic units in marker-gene data analysis*. ISME Journal, 11, 2639–2643. [DOI: 10.1038/ismej.2017.119](https://doi.org/10.1038/ismej.2017.119).

@@ -1,34 +1,19 @@
 # Roadmap de EMPKG-lite
 
-Este documento sustituye a `workflow.md` y `workflow_v2.md`. Define la planificación vigente tras la reorganización de noviembre de 2026. La metodología es iterativa: los resultados de las pruebas pueden exigir revisar el modelo o los requisitos.
-
-## Alcance y prioridades
-
-El objetivo central del TFG es construir y evaluar un KG funcional de datos del EMP mediante RDF/OWL, con una ontología explícita y un pipeline reproducible. El primer alcance comprende las 2.000 muestras del conjunto Deblur 90 bp rarefaccionado a 5.000 lecturas, sus ASVs, recuentos, anotaciones taxonómicas y metadatos pertinentes. Las pruebas reducidas no limitan el alcance del diseño.
-
-No se pretende representar cada columna del mapping file automáticamente, realizar un estudio ecológico exhaustivo, reprocesar FASTQ ni integrar todo EMP Release 1 desde el inicio.
+El objetivo del TFG es construir y evaluar un grafo de conocimiento a partir de las 2.000 muestras de EMP Release 1 `subset_2k`. El grafo integra las secuencias Deblur de 90 bases, los recuentos de la tabla rarefaccionada a 5.000 lecturas por muestra, las anotaciones taxonómicas y los metadatos de muestreo.
 
 ## Fases
 
-| Fase | Objetivo                                                     | Estado                            |
-| ---- | ------------------------------------------------------------ | --------------------------------- |
-| 0    | Exploración del dominio y de los datos                       | Completada                        |
-| 1    | Ingeniería ontológica                                        | Diseño inicial completado (revisable)                          |
-| 2    | Población experimental y validación del modelo               | P3/P4 completados; P5/P6 pendientes                         |
-| 3    | Pipeline reproducible y población del conjunto completo      | Generación RDF completada; evaluación pendiente                         |
-| 4    | Explotación del KG y evaluación                              | Pendiente                         |
-| 5    | Armonización semántica asistida y evaluación de ampliaciones | Pendiente, según alcance acordado |
+| Fase | Objetivo | Estado al 16 de diciembre de 2026 |
+|---|---|---|
+| 0 | Explorar las fuentes | Completada |
+| 1 | Definir requisitos, identidad y modelo OWL | Diseño inicial y P1–P2 completados |
+| 2 | Probar el modelo con instancias | P3–P4 completados. Consultas de P6 disponibles. P5 pendiente |
+| 3 | Generar e importar la población | P7 completado. Niveles 3 y 4 cargados en GraphDB |
+| 4 | Consultar y evaluar el grafo | CQ01–CQ06 comprobadas para los casos de referencia. P8 pendiente |
+| 5 | Evaluar la armonización semántica | Alcance por concretar |
 
-```mermaid
-flowchart LR
-    A[0. Exploración] --> B[1. Ontología]
-    B --> C[2. Pruebas]
-    C --> D[3. Población]
-    D --> E[4. Evaluación]
-    E --> F[5. Armonización y ampliaciones]
-    C -. ajustes .-> B
-    E -. ajustes .-> B
-```
+Las fases agrupan objetivos. Los identificadores P1–P8 corresponden a tareas técnicas. Tras las pruebas de razonamiento se adelantó la generación de datos (P7) para poder ejecutar las consultas (P6) antes de la validación SHACL (P5).
 
 ## Fase 0 — Exploración y preparación
 
@@ -53,34 +38,26 @@ flowchart LR
 - [x] Completar ejercicios de expresiones y restricciones OWL (propiedades avanzadas según necesidad).
 - [x] Delimitar alcance inicial y documentar CQ01–CQ06 como requisitos de trabajo.
 - [x] Diseñar módulos A, B y C, identidad y relaciones con atributos.
-- [x] Formalizar `ontology/empkg.ttl` en Protégé; revisión estructural y razonamiento comunicado por el usuario antes de las pruebas ABox.
+- [x] Formalizar `ontology/empkg.ttl` en Protégé y comprobar la consistencia del modelo inicial.
 - [x] Adoptar reutilización ligera de SKOS; aplazar mapeos externos hasta fase 5.
 - [x] P1: definir IRIs y comprobar identificadores deterministas.
-- [x] P2: especificar mapeo y normalización; pruebas superadas por el usuario.
+- [x] Especificar y probar el mapeo y la normalización (P2).
 - [x] Revisar e integrar la consolidación documental del diseño y los archivos P1/P2 en Git.
 
-**Avance (2 de diciembre de 2026):** diseño candidato, política de IRIs y mapeo documentados en [design/ontology_design.md](design/ontology_design.md), [design/iri_policy.md](design/iri_policy.md) y [design/data_mapping.md](design/data_mapping.md). P3 y P4 completados por el autor; no se ha verificado aún la evaluación del KG completo en GraphDB. El diseño no queda congelado ante fallos de evaluación.
-
-**Entregables previstos:** ontología inicial (por ejemplo, `ontology/empkg.ttl`), preguntas de competencia, documentación del modelo y decisiones justificadas. Los nombres de clases y propiedades se definirán aquí, no se heredan automáticamente del RDF v0.
-
-**Criterio de cierre:** alcance y preguntas documentados; modelo inicial coherente y preparado para probar sus casos de uso.
+El diseño se describe en [el modelo ontológico](design/ontology_design.md), [la política de IRIs](design/iri_policy.md) y [el mapeo de datos](design/data_mapping.md).
 
 ## Fase 2 — Población experimental y validación
 
 **Objetivo:** comprobar que la ontología puede representar correctamente los datos y responder a los requisitos.
 
-- [ ] Seleccionar un pequeño conjunto de casos de prueba, con metadatos completos e incompletos, coordenadas compartidas, múltiples ASVs por muestra, ASVs compartidas por muestras y anotaciones parciales.
-- [x] Crear la ABox inicial de P3 y comprobarla en Protégé; realizar las tres pruebas negativas de P4 (disjunción, segundo recuento diferente y ausencia de hasSample).
-- [ ] Configurar un repositorio de pruebas en GraphDB; seleccionar y documentar el régimen de inferencia compatible con el modelo.
-- [ ] Escribir consultas SPARQL correspondientes a las preguntas de competencia y contrastar resultados esperados.
-- [ ] Definir shapes SHACL para requisitos de calidad justificados, distinguiéndolos de axiomas OWL.
-- [ ] Ajustar el modelo y registrar los resultados, incluidos casos negativos.
+- [x] Construir una ABox reducida con dos muestras y una ASV (P3).
+- [x] Probar en Protégé la disjunción entre muestra y ASV, un segundo recuento y la ausencia de `hasSample` (P4).
+- [x] Cargar las poblaciones de los niveles 3 y 4 en repositorios separados de GraphDB Desktop.
+- [x] Implementar las [seis preguntas de competencia](design/requirements.md) en ocho consultas SPARQL (P6).
+- [ ] Definir formas SHACL para los datos explícitos y probarlas con casos válidos e inválidos (P5).
+- [ ] Registrar los resultados de la validación en las poblaciones reducida y completa.
 
-**Orden de trabajo:** P3 y P4 completados; se adelantó P7 antes de P5/P6 para disponer de datos generados automáticamente. SHACL y las consultas de competencia quedan como propuestas para comentar con el tutor y comprobar después sobre el KG.
-
-**Entregables:** datos de prueba, consultas, shapes y resultados de validación. No se reutiliza automáticamente el antiguo conjunto de 17 muestras.
-
-**Criterio de cierre:** casos representativos correctamente expresados, consultas con resultados verificables y validaciones acordes con los requisitos.
+**Criterio de cierre.** Las consultas deben reproducir los resultados de referencia y la validación debe detectar los incumplimientos introducidos en los casos de prueba sin rechazar mediciones opcionales ausentes.
 
 ## Fase 3 — Pipeline reproducible y población del dataset
 
@@ -88,16 +65,16 @@ flowchart LR
 
 - [x] Definir una especificación de mapeo entre BIOM/TSV y el vocabulario OWL (P2).
 - [x] Leer las fuentes preservando identificadores y valores originales. Normalizar ausencias y tipos con reglas documentadas.
-- [x] Implementar y probar funciones de IRIs estables (P1); verificar la población completa después.
+- [x] Generar las IRIs mediante las funciones de P1 y probar su estabilidad.
 - [x] Procesar la matriz dispersa eficientemente, preservando recuentos positivos y procedencia del procesamiento; evitar densificar la matriz completa.
 - [x] Representar anotaciones taxonómicas, metadatos y mediciones según el modelo candidato. No confundir valores ausentes con ceros ni inferir taxones no sustentados.
-- [x] Desarrollar `scripts/build_kg.py`, reutilizando identidad y normalización. Escribir RDF por bloques en N-Triples; aplazar refactorización amplia.
+- [x] Generar N-Triples por bloques de ASV en `scripts/build_kg.py` con las funciones de identidad y normalización.
 - [x] Ejecutar sobre casos de prueba y generar RDF para las 2.000 muestras, sin filtros de ASVs arbitrarios. Los totales de la ejecución completa coinciden con los previstos.
-- [ ] Verificar el RDF completo mediante carga en GraphDB, consultas y validación; registrar configuración y resultados (P5/P6/P8).
+- [ ] Registrar las condiciones de carga e inferencia y medir tiempos y consumo de recursos en GraphDB (P8).
 
-**Resultado de P7:** 6.007.252 tripletas de datos, 10.000.000 lecturas, 163,09 s y 1.478,62 MiB en la ejecución local del 2 de diciembre. Véase el README.
+**Resultado de P7:** 6.007.252 tripletas de datos, 10.000.000 lecturas, 163,09 s y 1.478,62 MiB en la ejecución local del 2 de diciembre.
 
-**Entregables:** pipeline reproducible, mapeo documentado, tests, datos RDF generados y futuro registro de carga. Se podrá usar un archivo intermedio si resulta necesario, pero el antiguo `sample_table.csv` no es un requisito arquitectónico.
+El [README](../README.md) describe la generación y la carga. Los datos originales y las poblaciones generadas se mantienen fuera del control de versiones.
 
 **Criterio de cierre:** población del conjunto completo dentro del alcance definido, con errores y exclusiones (si las hay) explícitos, trazables y justificados.
 
@@ -105,8 +82,9 @@ flowchart LR
 
 **Objetivo:** demostrar el valor del KG y evaluar sus resultados.
 
-- [ ] Ejecutar consultas SPARQL sobre datos ambientales, microbiológicos y taxonómicos.
-- [ ] Contrastar resultados con BIOM y TSV, incluyendo recuentos y métricas agregadas.
+- [x] Ejecutar consultas sobre muestras, estudios, ambientes, lecturas y taxonomía.
+- [x] Contrastar los casos de referencia de CQ01–CQ06 con el BIOM y el TSV.
+- [ ] Seleccionar preguntas analíticas y documentar sus unidades de análisis, denominadores y cobertura por estudio.
 - [ ] Evaluar cobertura de representación, resultados SHACL, consistencia, volumen de triples y rendimiento de consultas representativas.
 - [ ] Documentar configuración, versiones, limitaciones, resultados reproducibles y decisiones en la memoria.
 
@@ -114,13 +92,13 @@ flowchart LR
 
 ## Fase 5 — Armonización semántica y posibles ampliaciones
 
-La propuesta original incluye armonización asistida por LLM. Tras disponer de un KG básico, se podrá desarrollar y evaluar un componente para proponer correspondencias entre etiquetas ambientales y conceptos de referencia. La priorización y el carácter obligatorio de esta contribución deberán ratificarse con el tutor; no se presupone que haya quedado descartada.
+La propuesta original contempla el uso de modelos de lenguaje para armonizar metadatos. Un posible piloto consiste en revisar primero las etiquetas únicas de `env_biome` y evaluar su correspondencia con una versión concreta de ENVO. El alcance del componente LLM sigue abierto.
 
 - Comparar reglas deterministas, búsqueda de términos y propuestas LLM sobre etiquetas únicas.
 - Verificar identificadores y compatibilidad semántica con la versión de la ontología de referencia; conservar etiqueta original, procedencia y estado de revisión.
 - Evaluar aciertos, errores, ambigüedad y abstenciones sobre casos revisados. No insertar afirmaciones no verificadas automáticamente ni inventar mediciones o identificadores.
 
-Otras ampliaciones, condicionadas al tiempo y resultados: tablas OTU del EMP con SILVA/Greengenes, nuevas asignaciones de ASVs, otros subconjuntos del EMP, visualización o hipótesis ecológicas. No se compromete su implementación en esta fase.
+Las pruebas con otras tablas del EMP o nuevas asignaciones taxonómicas requerirían documentar su procesamiento y repetir las comprobaciones de identidad y cobertura.
 
 ## Riesgos y medidas
 
@@ -140,5 +118,3 @@ Otras ampliaciones, condicionadas al tiempo y resultados: tablas OTU del EMP con
 - Ramas temporales desde `develop`: tareas concretas (p. ej. `feature/ontology-v1`).
 - Crear carpetas y entregables cuando sean necesarios; no modularizar por anticipado.
 - Actualizar [decisions.md](decisions.md) ante decisiones relevantes y este roadmap cuando cambie la planificación.
-
-No se fijan fechas artificiales: los criterios de cierre y los plazos académicos acordados determinarán el progreso.

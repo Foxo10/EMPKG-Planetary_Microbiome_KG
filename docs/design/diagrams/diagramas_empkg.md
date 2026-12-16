@@ -2,7 +2,7 @@
 
 **Versión:** 0.1.0-draft · 1 de diciembre de 2026
 
-Recopilación reconstruida de los diagramas de las sesiones de diseño, contrastada con `empkg(5).ttl`. No es una nueva versión de la ontología ni una certificación de razonamiento. Se han simplificado o redibujado los gráficos para su consulta y uso en GitHub. Las flechas de propiedades describen relaciones entre individuos, no axiomas de inclusión.
+Estos esquemas resumen el [modelo ontológico](../ontology_design.md). Las flechas de propiedades representan relaciones entre individuos.
 
 ## 1. Integración de las fuentes EMP
 
@@ -14,13 +14,13 @@ El BIOM aporta 155.002 ASVs de 90 bases y 858.173 pares positivos (10.000.000 le
 
 ![2. Modelo conceptual integrado (módulos A, B y C)](02_modelo_global.svg)
 
-Las flechas son relaciones entre individuos de las clases, no relaciones de subclase. El esquema resume las Object Properties del archivo revisado; skos:inScheme se reutiliza sin dominio/rango local. Se omiten los literales y los enlaces jerárquicos para facilitar la lectura. Los módulos son conceptuales, no tres ontologías independientes.
+Los tres módulos pertenecen a la misma ontología. El esquema omite los literales y los enlaces jerárquicos. La propiedad `skos:inScheme` se reutiliza sin declarar dominio ni rango locales.
 
 ## 3. Módulo A — Observaciones y cardinalidades
 
 ![3. Módulo A — Observaciones y cardinalidades](03_modulo_a.svg)
 
-Cada observación representa una celda positiva de una tabla BIOM: una muestra, una ASV, un dataset y un recuento. Todas las relaciones a recursos de este esquema son N:1 desde su origen. El número de lecturas es un literal, no un recurso. Sample, Study y ASV tienen también exactamente un identificador de muestra, de estudio o secuencia, respectivamente. La clave lógica de generación propuesta para observaciones es (dataset, muestra, ASV); no se ha declarado owl:hasKey.
+Cada observación representa una celda positiva de una tabla BIOM: una muestra, una ASV, un dataset y un recuento. Todas las relaciones a recursos de este esquema son N:1 desde su origen. El número de lecturas es un literal, no un recurso. Sample, Study y ASV tienen también exactamente un identificador de muestra, de estudio o secuencia, respectivamente. El generador identifica cada observación por el conjunto de datos, la muestra y la ASV. La ontología no declara `owl:hasKey`.
 
 ## 4. Patrón n-ario — Por qué no basta una relación directa
 
@@ -50,19 +50,16 @@ Una asignación es un registro de clasificación de una ASV en un dataset y refe
 
 ![8. Ejemplo taxonómico — Linaje incompleto](08_linaje.svg)
 
-La primera ASV tiene seis rangos conocidos y s__ vacío. No se crea un taxón Unknown ni se afirma que la especie no exista. Las flechas entre taxones son skos:broader; todas las flechas de la asignación son hasAssignedTaxon. Si falta un rango intermedio, el enlace puede representar el ancestro conocido más próximo, no necesariamente el padre inmediato. Identidad propuesta de cada concepto: referencia, rango y ruta completa hasta ese rango, conservando posiciones ausentes.
+La primera ASV del BIOM tiene seis rangos conocidos. El campo `s__` está vacío. La asignación enlaza con cada taxón mediante `hasAssignedTaxon`. Los taxones consecutivos se conectan mediante `skos:broader`. El generador detiene la cadena en el primer rango desconocido y conserva el linaje original completo en `rawTaxonomicLineage`.
 
 ## 9. Arquitectura de población y evaluación
 
 ![9. Arquitectura de población y evaluación](09_arquitectura.svg)
 
-Arquitectura prevista, no ingesta realizada. HermiT comprueba consistencia y satisfacibilidad en el esquema y datos pequeños; SHACL comprueba presencia, cardinalidad y tipo de literales en el grafo. GraphDB debe configurarse con un régimen de inferencia apropiado y no se presupone que reproduzca toda la semántica OWL DL de HermiT. Las consultas SPARQL se contrastarán con el BIOM y TSV originales.
+El diagrama representa la arquitectura de diseño. En la implementación, la clasificación EMPO se genera dentro de cada población RDF. La validación SHACL está pendiente. Las comprobaciones con HermiT emplean una [ABox reducida](../p3_abox.md) y las consultas SPARQL se ejecutan sobre las [poblaciones de los niveles 3 y 4](../requirements.md).
 
-## Antes de la ingesta
+## Referencias
 
-- Sustituir el grupo de disjunción ampliado por el grupo local ASV, Taxon, TaxonomicAssignment y TaxonomicReference; mantener el grupo original y la disjunción ReadCountObservation/TaxonomicAssignment.
-- Revisar consistencia y satisfacibilidad tras guardar en Protégé.
-- Fijar namespaces y política determinista de IRIs; `example.org` sigue siendo provisional.
-- Probar una pequeña ABox con casos positivos, ausentes y taxonomía incompleta; validar con SHACL y contrastar con SPARQL.
-
-Fuentes: `empkg(5).ttl`, `00_explore_biom(2).ipynb` (resultados recogidos en los apuntes), `emp_bioinformatics_fundamentals(2).md`, [OWL 2 Primer](https://www.w3.org/TR/owl2-primer/), [SKOS Reference](https://www.w3.org/TR/skos-reference/), [W3C N-ary Relations](https://www.w3.org/TR/swbp-n-aryRelations/).
+- [Ontología de EMPKG-lite](../../../ontology/empkg.ttl) y [mapeo de las fuentes](../data_mapping.md).
+- [Exploración del BIOM y del TSV](../../../notebooks/00_explore_biom.ipynb).
+- [OWL 2 Primer](https://www.w3.org/TR/owl2-primer/), [SKOS Reference](https://www.w3.org/TR/skos-reference/) y [W3C N-ary Relations](https://www.w3.org/TR/swbp-n-aryRelations/).

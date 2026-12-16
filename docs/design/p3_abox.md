@@ -2,7 +2,7 @@
 
 ## Objetivo
 
-Construir una instancia verificable de los módulos A, B y C, sin modificar `ontology/empkg.ttl`. El fixture `tests/fixtures/empkg_test.ttl` es una solución de referencia generada con los datos originales y los módulos P1/P2. No es el pipeline completo ni un conjunto de muestras completas. Puede reconstruirse manualmente siguiendo las secciones del Turtle.
+La [ABox experimental](../../tests/fixtures/empkg_test.ttl) reúne un ejemplo de los tres módulos del modelo. Importa [la ontología](../../ontology/empkg.ttl) y contiene las observaciones de una sola ASV en dos muestras.
 
 ## Caso de prueba
 
@@ -50,6 +50,14 @@ Taxonomía: Bacteria / Proteobacteria / Gammaproteobacteria / Alteromonadales / 
 
 Se ha comprobado lectura Turtle, igualdad de tripletas tras reserializar, dominios y rangos de propiedades locales explícitas, restricciones de cardinalidad de los individuos presentes, grupos de disjunción sobre tipos explícitos y suma de recuentos contra la fuente. No es una comprobación completa de consistencia OWL, ni validación SHACL.
 
-## Siguiente P4
+## Pruebas de razonamiento (P4)
 
-El autor ha ejecutado HermiT con la ABox sin problemas y ha realizado las tres pruebas de P4 sobre copias: disjunción Sample/ASV, segundo recuento distinto e inexistencia de hasSample explícito. El fixture positivo permanece separado del modelo. P7 reproduce sus datos (114 tripletas, sin cabecera de la ontología de pruebas). Ampliar cobertura experimental con un caso de coordenadas ausentes, uno de linaje completamente desconocido y otro con hueco intermedio; añadir al menos una muestra con varias ASVs y caso de coordenadas compartidas. P5 validará estructura explícita y P6 las consultas; no se da por aprobado ningún bloque posterior.
+HermiT comprobó la consistencia de la ABox original en Protégé. Las pruebas sobre copias del ejemplo cubrieron tres modificaciones.
+
+| Modificación | Propiedad examinada |
+|---|---|
+| Declarar la misma instancia como `Sample` y `ASV` | Disjunción entre clases. |
+| Añadir un segundo valor numérico distinto a `readCount` | Cardinalidad máxima de un recuento por observación. |
+| Retirar el enlace `hasSample` de una observación | La falta de un enlace explícito es compatible con el supuesto de mundo abierto. |
+
+El tercer caso permite contrastar OWL con una futura forma SHACL que exija al menos un enlace explícito a la muestra. El nivel 1 del generador reproduce las 114 tripletas de datos de la ABox.
