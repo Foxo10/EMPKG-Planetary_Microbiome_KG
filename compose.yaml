@@ -1,0 +1,31 @@
+name: empkg-demo
+
+services:
+  graphdb:
+    image: ontotext/graphdb:11.4.1
+
+    ports:
+      - "127.0.0.1:7201:7200"
+
+    environment:
+      GDB_JAVA_OPTS: "-Dgraphdb.workbench.importDirectory=/empkg-import"
+
+    volumes:
+      - graphdb_home:/opt/graphdb/home
+
+      - type: bind
+        source: ./ontology/empkg.ttl
+        target: /empkg-import/empkg.ttl
+        read_only: true
+        bind:
+          create_host_path: false
+
+      - type: bind
+        source: ./data/processed
+        target: /empkg-import/poblaciones
+        read_only: true
+        bind:
+          create_host_path: false
+
+volumes:
+  graphdb_home: {}
