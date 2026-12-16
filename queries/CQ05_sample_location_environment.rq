@@ -1,0 +1,33 @@
+# CQ05. Localización, descriptores ambientales y mediciones disponibles por muestra.
+PREFIX empkg: <https://example.org/empkg/ontology#>
+
+SELECT ?idMuestra ?region ?latitud ?longitud ?bioma ?entorno ?material
+       ?ph ?temperatura ?salinidadPSU ?oxigenoMgL ?profundidadM ?altitudM ?elevacionM
+WHERE {
+    ?muestra a empkg:Sample ;
+        empkg:hasSampleID ?idMuestra .
+
+    OPTIONAL {
+        ?muestra empkg:hasSamplingLocation ?localizacion .
+        OPTIONAL {
+            ?localizacion empkg:country ?regionGeografica .
+            BIND(REPLACE(STR(?regionGeografica), "^GAZ:", "") AS ?region)
+        }
+        OPTIONAL { ?localizacion empkg:latitude ?latitud . }
+        OPTIONAL { ?localizacion empkg:longitude ?longitud . }
+    }
+
+    OPTIONAL { ?muestra empkg:envBiomeLabel ?bioma . }
+    OPTIONAL { ?muestra empkg:envFeatureLabel ?entorno . }
+    OPTIONAL { ?muestra empkg:envMaterialLabel ?material . }
+
+    # Cada medición puede faltar de forma independiente.
+    OPTIONAL { ?muestra empkg:hasPH ?ph . }
+    OPTIONAL { ?muestra empkg:temperatureCelsius ?temperatura . }
+    OPTIONAL { ?muestra empkg:salinityPSU ?salinidadPSU . }
+    OPTIONAL { ?muestra empkg:oxygenMgPerL ?oxigenoMgL . }
+    OPTIONAL { ?muestra empkg:depthMeters ?profundidadM . }
+    OPTIONAL { ?muestra empkg:altitudeMeters ?altitudM . }
+    OPTIONAL { ?muestra empkg:elevationMeters ?elevacionM . }
+}
+ORDER BY ?region ?bioma ?idMuestra

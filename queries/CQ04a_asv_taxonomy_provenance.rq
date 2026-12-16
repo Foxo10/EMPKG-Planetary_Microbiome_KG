@@ -1,0 +1,17 @@
+# CQ04a. Linaje original, archivo de origen y referencia taxonómica documentada.
+PREFIX empkg: <https://example.org/empkg/ontology#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+SELECT ?linaje ?archivo ?nombre ?version
+WHERE {
+    ?asv empkg:hasSequence "TACGTAGGTGGCAAGCGTTGTCCGGAATTATTGGGCGTAAAGCGCGCGCAGGCGGTCCTTTAAGTCTGATGTGAAAGCCCACGGCTCAAC"^^xsd:string ;
+        ^empkg:assignmentForASV ?asignacion .
+
+    ?asignacion empkg:rawTaxonomicLineage ?linaje ;
+        empkg:assignmentSourceDataset/rdfs:label ?archivo ;
+        empkg:usesTaxonomicReference ?referencia .
+
+    ?referencia empkg:referenceName ?nombre ;
+        empkg:referenceVersion ?version .
+}

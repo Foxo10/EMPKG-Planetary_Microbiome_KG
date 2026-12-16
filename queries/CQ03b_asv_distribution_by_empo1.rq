@@ -1,0 +1,25 @@
+# CQ03b. Número de muestras positivas y suma de lecturas de la ASV por EMPO 1.
+PREFIX empkg: <https://example.org/empkg/ontology#>
+PREFIX ds: <https://example.org/empkg/resource/dataset/>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+SELECT ?empo1
+       (COUNT(DISTINCT ?muestra) AS ?numMuestras)
+       (SUM(?lecturas) AS ?lecturasTotales)
+WHERE {
+    ?asv empkg:hasSequence "TACGTAGGTGGCAAGCGTTGTCCGGAATTATTGGGCGTAAAGCGCGCGCAGGCGGTCCTTTAAGTCTGATGTGAAAGCCCACGGCTCAAC"^^xsd:string ;
+        ^empkg:hasASV ?observacion .
+
+    ?observacion empkg:sourceDataset ds:emp-release1-deblur-90bp-subset2k-rare5000 ;
+        empkg:hasSample ?muestra ;
+        empkg:readCount ?lecturas .
+
+    ?muestra empkg:hasEMPOCategory ?categoria3 .
+    ?categoria3 skos:broader/skos:broader ?categoria1 .
+    ?categoria1 skos:prefLabel ?empo1 .
+
+    FILTER (?lecturas > 0)
+}
+GROUP BY ?categoria1 ?empo1
+ORDER BY DESC(?lecturasTotales) ?empo1

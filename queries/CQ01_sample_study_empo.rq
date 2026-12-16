@@ -1,0 +1,22 @@
+# CQ01. Estudio y jerarquía EMPO de cada muestra, desde el nivel 3 hasta el 1.
+PREFIX empkg: <https://example.org/empkg/ontology#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+
+SELECT ?idMuestra ?idEstudio ?empo3 ?empo2 ?empo1
+WHERE {
+    ?muestra a empkg:Sample ;
+        empkg:hasSampleID ?idMuestra ;
+        empkg:belongsToStudy ?estudio ;
+        empkg:hasEMPOCategory ?categoria3 .
+
+    ?estudio empkg:hasStudyID ?idEstudio .
+
+    ?categoria3 skos:prefLabel ?empo3 ;
+        skos:broader ?categoria2 .
+
+    ?categoria2 skos:prefLabel ?empo2 ;
+        skos:broader ?categoria1 .
+
+    ?categoria1 skos:prefLabel ?empo1 .
+}
+ORDER BY ?idMuestra

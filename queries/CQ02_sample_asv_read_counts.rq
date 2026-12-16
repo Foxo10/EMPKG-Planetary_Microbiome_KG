@@ -1,0 +1,21 @@
+# CQ02. ASV con lecturas positivas para una muestra y un conjunto de datos.
+PREFIX empkg: <https://example.org/empkg/ontology#>
+PREFIX ds: <https://example.org/empkg/resource/dataset/>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+SELECT ?asv ?secuencia ?lecturas
+WHERE {
+    ?muestra a empkg:Sample ;
+        empkg:hasSampleID "1001.SKB2"^^xsd:string .
+
+    ?observacion a empkg:ReadCountObservation ;
+        empkg:sourceDataset ds:emp-release1-deblur-90bp-subset2k-rare5000 ;
+        empkg:hasSample ?muestra ;
+        empkg:hasASV ?asv ;
+        empkg:readCount ?lecturas .
+
+    ?asv empkg:hasSequence ?secuencia .
+
+    FILTER (?lecturas > 0)
+}
+ORDER BY DESC(?lecturas) ?asv

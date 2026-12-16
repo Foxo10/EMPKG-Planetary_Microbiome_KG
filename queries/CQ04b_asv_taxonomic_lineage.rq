@@ -1,0 +1,18 @@
+# CQ04b. Rangos y etiquetas del linaje estructurado de la ASV seleccionada.
+PREFIX empkg: <https://example.org/empkg/ontology#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+SELECT ?rango ?etiqueta
+WHERE {
+    ?asv empkg:hasSequence "TACGTAGGTGGCAAGCGTTGTCCGGAATTATTGGGCGTAAAGCGCGCGCAGGCGGTCCTTTAAGTCTGATGTGAAAGCCCACGGCTCAAC"^^xsd:string ;
+        ^empkg:assignmentForASV ?asignacion .
+
+    ?asignacion empkg:hasAssignedTaxon ?taxon .
+
+    ?taxon empkg:taxonRank ?rango ;
+        skos:prefLabel ?etiqueta ;
+        skos:broader* ?nodo .
+}
+GROUP BY ?taxon ?rango ?etiqueta
+ORDER BY (COUNT(DISTINCT ?nodo))

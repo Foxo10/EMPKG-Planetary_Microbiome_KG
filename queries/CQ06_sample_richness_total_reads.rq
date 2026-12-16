@@ -1,0 +1,20 @@
+# CQ06. Riqueza observada de ASV y total de lecturas por muestra y conjunto de datos.
+PREFIX empkg: <https://example.org/empkg/ontology#>
+
+SELECT ?idMuestra ?dataset
+       (COUNT(DISTINCT ?asv) AS ?riquezaObservada)
+       (SUM(?lecturas) AS ?lecturasTotales)
+WHERE {
+    ?muestra a empkg:Sample ;
+        empkg:hasSampleID ?idMuestra ;
+        ^empkg:hasSample ?observacion .
+
+    ?observacion a empkg:ReadCountObservation ;
+        empkg:hasASV ?asv ;
+        empkg:sourceDataset ?dataset ;
+        empkg:readCount ?lecturas .
+
+    FILTER (?lecturas > 0)
+}
+GROUP BY ?muestra ?idMuestra ?dataset
+ORDER BY DESC(?riquezaObservada) ?idMuestra ?dataset
